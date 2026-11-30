@@ -72,12 +72,20 @@ section[hidden]{display:none}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px}
 .acts .pri{flex:1 1 200px}
-.time{font-family:Marcellus,Georgia,serif;font-size:clamp(56px,9vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.time{font-family:Outfit,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;font-size:clamp(56px,9vw,84px);line-height:1;font-variant-numeric:tabular-nums}
 .tline{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .bar{height:10px;border-radius:6px;background:var(--sf2);overflow:hidden;margin:12px 0}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--em))}
 .next{min-height:24px;color:var(--tq);font-weight:500}
-.beat{font-size:15px;color:var(--mut);text-align:right}
+.beat{font-size:15px;color:var(--mut);text-align:right;display:grid;justify-items:end;gap:5px}
+.cnt8{display:flex;align-items:center;gap:10px}
+.cn{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:clamp(26px,3.4vw,34px);line-height:1;font-variant-numeric:tabular-nums;color:var(--ink);min-width:.7em;text-align:right}
+.d8{display:flex;gap:5px}.d8 i{width:9px;height:9px;border-radius:50%;background:var(--line)}.d8 i.on{background:var(--cu)}.d8 i:first-child{box-shadow:0 0 0 1.5px var(--sf),0 0 0 3px var(--em)}
+.bt{font-size:14px;color:var(--mut)}
+.stage .cn{font-size:clamp(32px,5vw,60px)}.stage .d8 i{width:12px;height:12px}.stage .bt{font-size:clamp(14px,1.8vw,20px)}
+.stage.focus .cn{font-size:clamp(24px,4vh,40px)}
+.mbar{display:none}
+@media(max-width:700px){.mbar{position:fixed;left:0;right:0;z-index:39;background:var(--sf);border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px}.mbar[hidden]{display:none}.mbar .mt{font-family:Outfit,system-ui,sans-serif;font-weight:700;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;min-width:2.6em}.mbar .beat{margin-left:auto;gap:3px}.mbar .cn{font-size:22px}.mbar .bt{font-size:12px}.mbar .d8 i{width:7px;height:7px}.mbar .d8{gap:4px}body.withbar{padding-bottom:150px}}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
@@ -113,9 +121,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 .mbox .acts{margin-top:16px;justify-content:end}
 .stage{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;padding:max(3vw,16px);gap:12px;overflow:auto}
 .stage[hidden]{display:none}
-.stage .mv{font-size:clamp(34px,6.5vw,72px)}
+.stage .mv{font-size:clamp(28px,min(6.5vw,7.5vh),72px)}
 .stage .sub{font-size:clamp(16px,2.2vw,24px)}
-.stage .time{font-size:clamp(64px,14vw,150px)}
+.stage .time{font-size:clamp(56px,min(14vw,15vh),150px)}
 .stage .next{font-size:clamp(17px,2.4vw,26px)}
 .stage.focus{gap:8px}
 .stage.focus #sCombo{display:flex;flex-direction:column;justify-content:space-evenly}
@@ -264,6 +272,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 <section id="rules" hidden>
   <h2>Rules</h2>
   <p class="note">Moves that don't go together. The randomizer always gives you one move per category, and never puts these together.</p>
+  <div class="acts" style="margin-top:12px"><button class="btn" id="shareRules">Share rules</button><button class="btn" id="getRules">Add rules from a code</button></div>
   <h3 style="margin-top:20px">Solo moves</h3>
   <p class="note">Done on their own, with nothing else layered on top.</p>
   <div class="list" id="soloList"></div>
@@ -410,6 +419,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 </section>
 </main>
 
+<div class="mbar" id="mbar" hidden><div class="mt" id="mbT">0:00</div><div class="beat" id="mbB"></div><button class="ico" id="mbGo" aria-label="Pause"></button></div>
 <nav class="bnav" id="bnav"></nav>
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
 <div class="stage" id="stage" hidden>
@@ -435,7 +445,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
    Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
    Edit the welcome screen and Help texts here, only between the ` ` quotes.
    ===================================================================== */
-const APP_VERSION='1.0';
+const APP_VERSION='1.2';
 const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
 const TEXTS={
 el:{
@@ -465,7 +475,7 @@ el:{
    `<b>Full screen / Stage view:</b> ο συνδυασμός σε μεγάλα γράμματα, για να τον βλέπεις από απόσταση.`]],
   [`Library`,[`Όλες οι κινήσεις. Αλλάζεις χρόνους, επίπεδο και παραλλαγές, προσθέτεις δικές σου, και τις μοιράζεσαι με <b>Share moves</b>.`]],
   [`Saved`,[`Οι συνδυασμοί σου για εξάσκηση. Το <b>Run as program</b> τους παίζει με τη σειρά, με τον timer.`]],
-  [`Rules`,[`Ποιες κινήσεις δεν μπαίνουν μαζί. Ανοίγεις, κλείνεις ή προσθέτεις κανόνες.`]],
+  [`Rules`,[`Ποιες κινήσεις δεν μπαίνουν μαζί. Ανοίγεις, κλείνεις ή προσθέτεις κανόνες.`,`<b>Share rules:</b> στέλνεις τους κανόνες σου στις άλλες με κωδικό. Με <b>Add rules from a code</b> προστίθενται στους δικούς τους, χωρίς να σβηστεί τίποτα.`]],
   [`Challenges`,[`Μαζεύεις συνδυασμούς σε ένα challenge και το στέλνεις στις άλλες με κωδικό. Αν περιέχει δικές σου κινήσεις, τους προτείνει να τις προσθέσουν.`]],
   [`Choreography`,[
    `Φτιάχνεις χορογραφία πάνω σε τραγούδι, μπλοκ-μπλοκ, σε οχτάρια ή σε δευτερόλεπτα για ελεύθερα κομμάτια.`,
@@ -507,7 +517,7 @@ en:{
    `<b>Full screen / Stage view:</b> the combo in big letters, to see it from across the room.`]],
   [`Library`,[`All the moves. Change counts, levels and variations, add your own, and share them with <b>Share moves</b>.`]],
   [`Saved`,[`Your combos for practice. <b>Run as program</b> plays them in order with the timer.`]],
-  [`Rules`,[`Which moves don't go together. Turn rules on or off, or add your own.`]],
+  [`Rules`,[`Which moves don't go together. Turn rules on or off, or add your own.`,`<b>Share rules:</b> send your rules to the others with a code. With <b>Add rules from a code</b> they're added to theirs, and nothing is deleted.`]],
   [`Challenges`,[`Put combos together in a challenge and send it to the others with a code. If it has moves of your own, they're offered to add them.`]],
   [`Choreography`,[
    `Build a choreography on a song, block by block, in eights, or in seconds for free sections.`,
@@ -787,10 +797,10 @@ function tick(){const now=performance.now(),sb=sbNow(),warn=S.set.warn*1000;let 
  const pct=Math.min(100,Math.max(0,100*(1-left/len)));
  $('#time').textContent=$('#sTime').textContent=fmt(left);$('#pbar').style.width=pct+'%';
  const live=T.run||songOn(),c=md(Math.floor(sb),8)+1,E=Math.max(1,S.set.eights);
- let beat=live?'Count '+c+' · ':'';if(S.set.mode==='counts')beat+='Set '+(md(Math.floor(sb/8),E)+1)+' of '+E+' · ';beat+=bpmTxt();
- $('#beat').textContent=$('#sBeat').textContent=beat;
+ const info=(S.set.mode==='counts'?'Set '+(md(Math.floor(sb/8),E)+1)+' of '+E+' · ':'')+bpmTxt();
+ setBeat(['#beat','#sBeat'],live?c:null,info);updBar();
  const nx=T.next?'Next: '+vis(T.next).map(l=>l.name).join(' + '):'';$('#next').textContent=$('#sNext').textContent=nx}
-function rTimer(){const p=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start timer');$('#go').textContent=p;$('#sGo').textContent=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start');
+function rTimer(){setTimeout(()=>typeof updBar==='function'&&updBar(),0);const p=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start timer');$('#go').textContent=p;$('#sGo').textContent=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start');
  const showPlay=T.hasSong&&!T.run;$('#playGo').hidden=!showPlay;$('#sPlay').hidden=!showPlay;
  $('#linkNote').textContent=T.link&&T.hasSong?'Timer and song move together. Pausing one pauses the other.':'';
  $('#progBox').innerHTML=T.prog?'<div class="prog"><span>'+esc(T.prog.name)+' · '+(T.prog.i+1)+' of '+T.prog.list.length+'</span><button class="btn sm" id="progX">Stop program</button></div>':'';
@@ -1181,11 +1191,11 @@ function cTick(){const p=cp();if(!p)return;const t=cTime(),sg=segs(p),end=sg.len
  let i=sg.findIndex(s=>t>=s.start&&t<s.end);if(i<0)i=sg.length&&t<sg[0].start?-1:sg.length;
  if(CE.loop&&sg.length){const a=+$('#ceLa').value,b=+$('#ceLb').value;if(a<=b&&sg[b]&&t>=sg[b].end-.03&&t<sg[b].end+1.5){cSeek(sg[a].start);return}}
  if(!useAud()&&CE.play&&t>=end+2&&sg.length){cPause();cSeek(end)}
- const s=sg[i];let beat='';
- if(i===-1){const b0=sg[0],bt=60/b0.bpm,left=b0.start-t;beat=left<=8*bt?'Count-in '+Math.max(1,8-Math.ceil(left/bt)+1)+' · '+b0.bpm+' BPM':'Starts in '+fmtS(left)}
- else if(s){if(s.b.kind==='secs')beat='Free time · '+fmtS(s.end-t)+' left';else{const bt=60/s.bpm,b=Math.floor((t-s.start)/bt+1e-6);beat='Count '+(b%8+1)+' · 8 '+f8(s.e8+Math.floor(b/8)+1)+' · '+s.bpm+' BPM'}}
- else beat=sg.length?'End':'';
- $('#ceTime').textContent=$('#cTime').textContent=fmtS(t);$('#ceBeat').textContent=$('#cBeat').textContent=beat;
+ const s=sg[i];let cc=null,info='';
+ if(i===-1){const b0=sg[0],bt=60/b0.bpm,left=b0.start-t;if(left<=8*bt){cc=Math.max(1,8-Math.ceil(left/bt)+1);info='Count-in · '+b0.bpm+' BPM'}else info='Starts in '+fmtS(left)}
+ else if(s){if(s.b.kind==='secs')info='Free time · '+fmtS(s.end-t)+' left';else{const bt=60/s.bpm,b=Math.floor((t-s.start)/bt+1e-6);cc=b%8+1;info='8 '+f8(s.e8+Math.floor(b/8)+1)+' · '+s.bpm+' BPM'}}
+ else info=sg.length?'End':'';
+ $('#ceTime').textContent=$('#cTime').textContent=fmtS(t);setBeat(['#ceBeat','#cBeat'],(CE.play||i>=0)&&i<sg.length?cc:null,info);updBar();
  const h=$('#ceHead');if(h)h.style.left=Math.min(100,100*t/(end||1))+'%';
  const nx=sg[i+1]||(i===-1?sg[0]:null);
  if(i!==CE.cur){CE.cur=i;document.querySelectorAll('#ceBlocks .blk').forEach(el=>el.classList.toggle('on',+el.dataset.bi===i));
@@ -1270,6 +1280,59 @@ function markBackup(){S.set.lastBackup=Date.now();save();rBk()}
 function backupNag(){const now=Date.now(),M=30*864e5,has=S.favs.length||S.chor.length||S.chals.length||S.lib.some(m=>!DEF_IDS.has(m.id));
  if(!S.set.welcomed||!has||now-(S.set.lastBackup||S.set.since||now)<M||now-(S.set.backupNag||0)<M)return;
  S.set.backupNag=now;save();const t=TX();modal('<p>'+t.backupNag+'</p><div class="acts"><button class="btn" data-close>'+t.later+'</button><button class="btn pri" id="nagGo">'+t.backupNow+'</button></div>',()=>{$('#nagGo').onclick=()=>{closeModal();$('#exp').click()}})}
+/* ---------- count display and phone timer bar ---------- */
+const beatCache={};
+function setBeat(sels,c,info){const h=(c!=null?'<div class="cnt8"><span class="d8">'+Array.from({length:8},(_,k)=>'<i'+(k<c?' class="on"':'')+'></i>').join('')+'</span><b class="cn">'+c+'</b></div>':'')+'<div class="bt">'+esc(info)+'</div>';
+ sels.forEach(q=>{if(beatCache[q]!==h){beatCache[q]=h;$(q).innerHTML=h}})}
+const ICON_PAUSE='<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',ICON_PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const vis8={p:true,c:true};let barSrc=null;
+try{const io=new IntersectionObserver(es=>{es.forEach(e=>{vis8[e.target===$('#time').closest('.panel')?'p':'c']=e.intersectionRatio>=.6});updBar()},{threshold:[0,.3,.6,.9,1]});io.observe($('#time').closest('.panel'));io.observe($('#ceTime').closest('.panel'))}catch(e){}
+function updBar(){const bar=$('#mbar');if(!bar)return;let src=null;
+ const stageOpen=!$('#stage').hidden||!$('#cStage').hidden||!$('#modal').hidden;
+ if(!stageOpen&&!$('#practice').hidden&&(T.run||T.pausedSb!==null)&&!vis8.p)src='p';
+ else if(!stageOpen&&!$('#chor').hidden&&typeof CE!=='undefined'&&CE.p&&!$('#chEd').hidden&&(CE.play||cTime()>0)&&!vis8.c)src='c';
+ barSrc=src;bar.hidden=!src;document.body.classList.toggle('withbar',!!src);if(!src)return;
+ bar.style.bottom=($('#bnav').offsetHeight||0)+'px';
+ $('#mbT').textContent=src==='p'?$('#time').textContent:$('#ceTime').textContent;
+ const h=(src==='p'?$('#beat'):$('#ceBeat')).innerHTML;if(beatCache.mb!==h){beatCache.mb=h;$('#mbB').innerHTML=h}
+ const playing=src==='p'?T.run:CE.play,ic=playing?'pause':'play';if(bar.dataset.ic!==ic){bar.dataset.ic=ic;$('#mbGo').innerHTML=playing?ICON_PAUSE:ICON_PLAY;$('#mbGo').setAttribute('aria-label',playing?'Pause':'Play')}}
+$('#mbGo').onclick=()=>{if(barSrc==='p')startStop();else if(barSrc==='c')(CE.play?cPause():cPlay());setTimeout(updBar,60)};
+window.addEventListener('hashchange',()=>setTimeout(updBar,30));
+/* ---------- share rules ---------- */
+const DEF_RIDS=new Set(DEF_RULES.map(r=>r.id));
+const cleanSel=x=>{x=x&&typeof x==='object'?x:{};const o={};const ids=Array.isArray(x.ids)?x.ids.slice(0,20).map(i=>str(i,40)).filter(Boolean):[];const cats=Array.isArray(x.cats)?x.cats.filter(c=>CAT[c]):[];const ex=Array.isArray(x.except)?x.except.slice(0,20).map(i=>str(i,40)).filter(Boolean):[];
+ if(ids.length)o.ids=ids;if(cats.length)o.cats=cats;if(ex.length)o.except=ex;return o};
+const selKey=x=>JSON.stringify([[...(x.ids||[])].sort(),[...(x.cats||[])].sort(),[...(x.except||[])].sort()]);
+const ruleKey=r=>[selKey(r.a),selKey(r.b)].sort().join('|');
+function ruleTxt(r,names){const nm=i=>{const m=mv(i);return m?m.name:(names&&names[i])||i};
+ const one=x=>{const p=[];(x.cats||[]).forEach(c=>p.push('any '+(CAT[c]?CAT[c].name:c)+' move'));(x.ids||[]).forEach(i=>p.push(nm(i)));let t=p.join(', ');if((x.except||[]).length)t+=' (except '+x.except.map(nm).join(', ')+')';return t};
+ return one(r.a)+' ✕ '+one(r.b)}
+$('#shareRules').onclick=()=>{const own=S.rules.filter(r=>!DEF_RIDS.has(r.id)),off=S.rules.filter(r=>DEF_RIDS.has(r.id)&&!r.on);
+ if(!own.length&&!off.length){toast('You haven’t added or turned off any rules yet.');return}
+ modal('<h3>Share your rules</h3><p class="note">Pick what to share. You get a code to send; the others paste it in Add rules from a code. Their own rules stay.</p>'+
+  (own.length?'<div class="lbl">Your rules</div><div class="list">'+own.map((r,i)=>'<label class="sw" style="align-items:start"><input type="checkbox" data-sr="'+i+'" checked><span>'+esc(ruleTxt(r))+(r.on?'':' <span class="note">(off)</span>')+'</span></label>').join('')+'</div>':'')+
+  (off.length?'<div class="lbl">Original rules you turned off</div><div class="list">'+off.map((r,i)=>'<label class="sw" style="align-items:start"><input type="checkbox" data-so="'+i+'" checked><span>'+esc(ruleTxt(r))+'</span></label>').join('')+'</div>':'')+
+  '<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="srCopy">Copy code</button></div>',()=>{
+  $('#srCopy').onclick=()=>{const rs=[...document.querySelectorAll('#mbox [data-sr]:checked')].map(x=>own[+x.dataset.sr]),of=[...document.querySelectorAll('#mbox [data-so]:checked')].map(x=>off[+x.dataset.so].id);
+   if(!rs.length&&!of.length){toast('Pick at least one.');return}
+   const ids=new Set();rs.forEach(r=>[r.a,r.b].forEach(x=>[...(x.ids||[]),...(x.except||[])].forEach(i=>ids.add(i))));
+   const moves=[...ids].filter(i=>!DEF_IDS.has(i)&&mv(i)).map(i=>cleanMove(mv(i))).filter(Boolean);
+   closeModal();copyText('LOOMRULES1:'+b64({by:byName(),rules:rs.map(r=>({a:cleanSel(r.a),b:cleanSel(r.b),why:str(r.why,120),side:!!r.side,dir:!!r.dir})),off:of,moves}),'Code')}})};
+$('#getRules').onclick=()=>modal('<h3>Add rules from a code</h3><label class="f">Paste the code<textarea id="rCode"></textarea></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="rGo">Continue</button></div>',()=>{$('#rGo').onclick=()=>{
+ const v=String($('#rCode').value).trim();let o;try{if(!v.startsWith('LOOMRULES1:'))throw 0;o=unb64(v.slice(11))}catch(e){toast('That code doesn’t look right.');return}
+ const moves=(Array.isArray(o.moves)?o.moves.slice(0,40):[]).map(cleanMove).filter(Boolean),names=Object.fromEntries(moves.map(m=>[m.id,m.name]));
+ const have=new Set(S.rules.map(ruleKey));
+ const add=(Array.isArray(o.rules)?o.rules.slice(0,100):[]).map(r=>({id:uid(),a:cleanSel(r.a),b:cleanSel(r.b),why:str(r.why,120)||'Shared rule',on:true,custom:true,side:!!r.side,dir:!!r.dir})).filter(r=>(r.a.ids||r.a.cats)&&(r.b.ids||r.b.cats)&&!have.has(ruleKey(r)));
+ const offs=(Array.isArray(o.off)?o.off:[]).map(i=>S.rules.find(r=>r.id===i&&DEF_RIDS.has(r.id)&&r.on)).filter(Boolean);
+ if(!add.length&&!offs.length){closeModal();toast('You already have all these rules.');offerMoves(moves,'Moves used in these rules.');return}
+ const by=str(o.by,40);
+ modal('<h3>Rules'+(by?' from '+esc(by):'')+'</h3><p class="note">These are added to your rules. Nothing of yours is deleted.</p>'+
+  (add.length?'<div class="lbl">New rules</div><div class="list">'+add.map((r,i)=>'<label class="sw" style="align-items:start"><input type="checkbox" data-ar="'+i+'" checked><span>'+esc(ruleTxt(r,names))+'<br><span class="note">'+esc(r.why)+'</span></span></label>').join('')+'</div>':'')+
+  (offs.length?'<div class="lbl">Turn these original rules off</div><div class="list">'+offs.map((r,i)=>'<label class="sw" style="align-items:start"><input type="checkbox" data-ao="'+i+'" checked><span>'+esc(ruleTxt(r))+'</span></label>').join('')+'</div>':'')+
+  '<div class="acts"><button class="btn" data-close>Not now</button><button class="btn pri" id="rAdd">Add</button></div>',()=>{
+  $('#rAdd').onclick=()=>{const a=[...document.querySelectorAll('#mbox [data-ar]:checked')].map(x=>add[+x.dataset.ar]),f=[...document.querySelectorAll('#mbox [data-ao]:checked')].map(x=>offs[+x.dataset.ao]);
+   a.forEach(r=>S.rules.push(r));f.forEach(r=>r.on=false);save();closeModal();if(!$('#rules').hidden)rRules();
+   const n=a.length+f.length;if(!offerMoves(moves,'These rules use moves you don’t have. Add them too?'))toast(n===1?'1 rule updated.':n+' rules updated.')}})}});
 /* ---------- start ---------- */
 if(!S.cur||!S.cur.length){S.cur=buildBody([])||[];const n=neutral();if(n)S.cur.push(n)}
 else if(S.set.expr!==false&&!S.cur.some(isEx)&&!isImp(S.cur)){const n=neutral();if(n)S.cur.push(n)}
