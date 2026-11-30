@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Loom</title>
+<meta name="theme-color" content="#120b0c">
+<script>try{var _s=JSON.parse(localStorage.getItem('theloom.v1')||'{}');document.documentElement.dataset.pal=(_s.set&&_s.set.pal)||'oxblood'}catch(e){document.documentElement.dataset.pal='oxblood'}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The Loom">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday practice tool, warm and focused, readable from the floor
+   IDEA a loom: each layer of the combo is a woven thread band, coloured like Kuchi copper and turquoise
+   PICTURE the current combo, large woven rows with a countdown under it
+   COLOUR deep umber ground, copper lead, gold support, turquoise accent; sand by day
+   TYPE Marcellus display + Outfit text
+   LAYOUT laptop: combo + timer left, setup + music right; phone: combo, actions, timer, setup stacked, tabs at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f2e8da,#17100c);--sf:light-dark(#fbf5ec,#221813);--sf2:light-dark(#eadcc8,#2e2119);--ink:light-dark(#22160f,#f3e6d4);--mut:light-dark(#6a5242,#b9a28c);--cu:light-dark(#9c5320,#d8955a);--gold:light-dark(#86610f,#e6bb62);--tq:light-dark(#11796d,#4cc3b2);--line:light-dark(#d6c2a8,#3d2d23);--bad:light-dark(#a3322a,#e8806c);--onc:light-dark(#fff8ef,#1a100a);--em:light-dark(#9c5320,#d8955a)}
+:root[data-pal=oxblood]{--bg:light-dark(#f3ece6,#120b0c);--sf:light-dark(#fbf7f3,#1e1214);--sf2:light-dark(#eadbd3,#2b191c);--ink:light-dark(#231315,#f0e4dc);--mut:light-dark(#6e4f4f,#bfa8a1);--cu:light-dark(#7d5f17,#c9a24a);--gold:light-dark(#6f5412,#e0c27a);--tq:light-dark(#8e2a35,#d4a9a1);--line:light-dark(#dcc5bd,#3b2427);--onc:light-dark(#fff9f2,#170d0e);--em:light-dark(#8e2a35,#b3394a)}
+:root[data-pal=indigo]{--bg:light-dark(#efece6,#0f1222);--sf:light-dark(#fbf9f5,#181c33);--sf2:light-dark(#e2ddd3,#232845);--ink:light-dark(#161a33,#ece4d4);--mut:light-dark(#575a73,#b0aac0);--cu:light-dark(#9a4a17,#d9823f);--gold:light-dark(#7d5a12,#e2b55a);--tq:light-dark(#2f3d8a,#9fb0e6);--line:light-dark(#d4cfc4,#2c3255);--onc:light-dark(#fffaf3,#0f1222);--em:light-dark(#b5561f,#c8682f)}
+:root[data-pal=kuchi]{--bg:light-dark(#edf0ee,#101618);--sf:light-dark(#fafbfa,#182124);--sf2:light-dark(#dde4e2,#223034);--ink:light-dark(#142022,#ecebe6);--mut:light-dark(#4f5f61,#aab4b4);--cu:light-dark(#1b746d,#4fb3aa);--gold:light-dark(#62615a,#cfc9bb);--tq:light-dark(#a8412a,#e8866b);--line:light-dark(#cdd7d5,#2b3a3e);--onc:light-dark(#f9fcfb,#0c1213);--em:light-dark(#c24a31,#d0583f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+h3{font-size:21px;margin-bottom:10px}
+p{margin:0 0 10px}
+a{color:var(--tq)}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px max(4vw,16px);border-bottom:1px solid var(--line);background:var(--sf)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand h1{font-size:30px}
+.who{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs a,.bnav a{color:var(--mut);text-decoration:none;padding:10px 14px;border-radius:10px;font-weight:500}
+.tabs a[aria-current=page]{background:var(--sf2);color:var(--ink);box-shadow:inset 0 -2px 0 var(--em)}
+.bnav{display:none}
+main{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px)}
+section[hidden]{display:none}
+.prac{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:16px}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px}
+.loom{background:var(--sf);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px 4px;color:var(--mut);font-size:14px;flex-wrap:wrap}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.thr{align-self:stretch;border-radius:3px;min-height:58px;background:var(--c)}
+.cat{font-size:13px;font-weight:600;color:var(--c)}
+:root[data-theme=light] .cat{color:color-mix(in srgb,var(--c) 60%,#000)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]) .cat{color:color-mix(in srgb,var(--c) 60%,#000)}}
+.cnt{min-height:34px;width:auto;padding:2px 8px;font-size:15px;margin-left:6px}
+.mv{font-family:Marcellus,Georgia,serif;font-size:clamp(24px,3.4vw,32px);line-height:1.1}
+.sub{color:var(--mut);font-size:15px}
+.ra{display:flex;gap:6px}
+.empty{padding:28px 16px;color:var(--mut)}
+.ico{width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mut);cursor:pointer}
+.ico[aria-pressed=true]{background:var(--gold);color:var(--onc);border-color:var(--gold)}
+.ico svg{width:20px;height:20px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn:hover,.ico:hover{border-color:var(--cu)}
+.btn.pri{background:var(--cu);border-color:var(--cu);color:var(--onc);font-weight:600}
+.btn.big{min-height:56px;font-size:18px;padding:0 24px}
+.btn.bad{color:var(--bad)}
+.btn[hidden]{display:none}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--tq);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts .pri{flex:1 1 200px}
+.time{font-family:Marcellus,Georgia,serif;font-size:clamp(56px,9vw,84px);line-height:1;font-variant-numeric:tabular-nums}
+.tline{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{height:10px;border-radius:6px;background:var(--sf2);overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--em))}
+.next{min-height:24px;color:var(--tq);font-weight:500}
+.beat{font-size:15px;color:var(--mut);text-align:right}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--sf2);color:var(--ink);border-color:var(--c)}
+.step{display:flex;align-items:center;gap:10px}
+.step b{font-family:Marcellus,serif;font-size:30px;min-width:1.4em;text-align:center}
+.lbl{font-size:14px;color:var(--mut);margin:14px 0 8px}
+.lbl:first-child{margin-top:0}
+.prog{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--sf2);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:15px}
+.list{display:grid;gap:10px}
+.item{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.item .t{font-weight:600}
+.item .m{color:var(--mut);font-size:14px}
+.item .b{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.pill{font-size:13px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--c,var(--cu)) 22%,transparent);border:1px solid color-mix(in srgb,var(--c,var(--cu)) 50%,transparent)}
+.ghead{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-family:Marcellus,serif;font-size:22px}
+.ghead i{width:14px;height:14px;border-radius:4px;background:var(--c)}
+.bar2{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.bar2>*{flex:1 1 180px}
+.bar2>.btn{flex:0 0 auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start}
+.note{color:var(--mut);font-size:14px}
+.sw{display:flex;align-items:center;gap:12px}
+.modal{position:fixed;inset:0;background:rgba(10,6,4,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.modal[hidden]{display:none}
+.mbox{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.mbox .acts{margin-top:16px;justify-content:end}
+.stage{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;padding:max(3vw,16px);gap:12px;overflow:auto}
+.stage[hidden]{display:none}
+.stage .mv{font-size:clamp(34px,6.5vw,72px)}
+.stage .sub{font-size:clamp(16px,2.2vw,24px)}
+.stage .time{font-size:clamp(64px,14vw,150px)}
+.stage .next{font-size:clamp(17px,2.4vw,26px)}
+.stage.focus{gap:8px}
+.stage.focus #sCombo{display:flex;flex-direction:column;justify-content:space-evenly}
+.stage.focus .row{padding-block:calc(var(--fs,64px)*.16)}
+.stage.focus #sCombo.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:24px}
+.stage.focus #sCombo.two .row{border-top:0}
+.stage.focus .thr{min-height:auto}
+.stage.focus .cat{font-size:max(12px,calc(var(--fs,64px)*.24))}
+.stage.focus .mv{font-size:var(--fs,64px);line-height:1.02;overflow-wrap:anywhere}
+.stage.focus .sub{font-size:max(14px,calc(var(--fs,64px)*.3))}
+.stage.focus .tline{border-top:1px solid var(--line);padding-top:8px}
+.stage.focus .time{font-size:clamp(34px,6vw,56px)}
+.stage.focus .acts{display:none}
+.stage.focus .next{font-size:clamp(16px,2.2vw,22px)}
+.lhead .ico{width:40px;height:40px}
+.tl{position:relative;height:30px;border-radius:8px;background:var(--sf2);margin:12px 0;overflow:hidden}
+.tl b{position:absolute;top:0;bottom:0;border-right:2px solid var(--sf);opacity:.85}
+.tl i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:0}
+.blk.on{outline:2px solid var(--em);outline-offset:2px}
+.cbar{display:flex;gap:8px;flex-wrap:wrap}
+.stage.focus #cCombo{display:flex;flex-direction:column;justify-content:space-evenly}
+.stage.focus #cCombo.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:24px}
+.stage.focus #cCombo.two .row{border-top:0}
+@media(orientation:landscape) and (max-height:620px){.stage.focus #cCombo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:20px}.stage.focus #cCombo .row{border-top:0;padding:6px 0}}
+@media(orientation:landscape) and (max-height:620px){.stage.focus{padding:10px 16px;gap:4px}.stage.focus .stop{position:absolute;top:8px;right:12px;z-index:1}.stage.focus #sCombo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:20px}.stage.focus .row{border-top:0;padding:6px 0}.stage.focus .cat{font-size:13px}.stage.focus .time{font-size:clamp(26px,8vh,40px)}.stage.focus .tline{padding-top:4px}}
+.stop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:70;max-width:min(90vw,520px);font-size:15px}
+.toast[hidden]{display:none}
+@media(max-width:900px){.prac{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.tabs{display:none}.bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--sf);border-top:1px solid var(--line);overflow-x:auto;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}.bnav a{flex:1 0 auto;text-align:center;font-size:14px;padding:10px 8px}.bnav a[aria-current=page]{color:var(--cu);font-weight:600}.row{grid-template-columns:6px minmax(0,1fr) auto;gap:10px;padding:10px 12px}.item{grid-template-columns:minmax(0,1fr)}.item .b{justify-content:start}}
+@media(prefers-reduced-motion:no-preference){.row.new{animation:weave .35s ease-out}@keyframes weave{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="var(--cu)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M32 9C38.5 17 41 28 32 45C23 28 25.5 17 32 9Z"/><path d="M32 45C22 41.5 15.5 31 16.5 19.5C24.5 22 30.5 31 32 45Z"/><path d="M32 45C42 41.5 48.5 31 47.5 19.5C39.5 22 33.5 31 32 45Z"/><path d="M31 46.5C19.5 47 9.5 40.5 5.5 29.5C15 30 25 37 31 46.5Z"/><path d="M33 46.5C44.5 47 54.5 40.5 58.5 29.5C49 30 39 37 33 46.5Z"/><path d="M14 52.5C24 55.5 40 55.5 50 52.5"/></svg>
+    <div><h1>The Loom</h1><div class="who" id="who"></div></div>
+  </div>
+  <button class="btn sm" id="helpBtn">Help</button>
+  <button class="btn sm" id="installBtn" hidden>Install app</button>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main>
+<section id="practice">
+  <div class="prac">
+    <div class="col">
+      <div class="loom">
+                <div class="lhead"><span id="lsum"></span><span style="display:flex;align-items:center;gap:10px"><span id="ldiff"></span><button class="ico" id="fsCombo" aria-label="Show the combo full screen" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></span></div>
+        <div id="combo"></div>
+      </div>
+      <div class="acts">
+        <button class="btn pri big" id="rnd">Randomize</button>
+        <button class="btn" id="fav">Save to training</button>
+        <button class="btn" id="dis">Not for me</button>
+        <button class="btn" id="nogo">Doesn't work</button>
+        <button class="btn" id="stageBtn">Stage view</button>
+      </div>
+      <div class="panel">
+        <div id="progBox"></div>
+        <div class="tline"><div class="time" id="time">0:30</div><div class="beat" id="beat"></div></div>
+        <div class="bar"><i id="pbar"></i></div>
+        <div class="next" id="next"></div>
+        <p class="note" id="linkNote" style="margin:6px 0 0"></p>
+        <div class="acts" style="margin-top:10px">
+          <button class="btn pri" id="go">Start timer</button>
+          <button class="btn pri" id="playGo" hidden>Play song &amp; start</button>
+          <button class="btn" id="one">This is the 1</button>
+          <button class="btn" id="skip">Next now</button>
+          <button class="btn" id="treset">Reset</button>
+        </div>
+        <div class="grid2">
+          <label class="f">Change every<select id="tmode"><option value="sec">Seconds</option><option value="counts">Sets of 8 counts</option></select></label>
+          <label class="f" id="tvalL">Seconds<input id="tval" type="number" min="5" max="600" inputmode="numeric"></label>
+          <label class="f">Warning before change (sec)<input id="twarn" type="number" min="0" max="30" inputmode="numeric"></label>
+        </div>
+        <div class="acts" style="margin-top:12px;align-items:center"><label class="sw"><input type="checkbox" id="voiceOn"> Say the next combo out loud</label><button class="btn sm" id="voiceTest">Test voice</button></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <div class="lbl">Layers</div>
+        <div class="step"><button class="ico" id="lminus" aria-label="Fewer layers">−</button><b id="lnum">3</b><button class="ico" id="lplus" aria-label="More layers">+</button></div>
+        <div class="lbl">Pick from</div>
+        <div class="chips" id="catChips"></div>
+        <div class="lbl">Levels</div>
+        <div class="chips" id="lvlChips"></div>
+        <label class="sw" style="margin-top:14px"><input type="checkbox" id="exprOn"> Expression in every combo</label>
+        <div class="lbl">Interlude</div>
+        <label class="sw">Every <input id="interN" type="number" min="0" max="30" inputmode="numeric" style="width:84px"> combos</label>
+        <p class="note" style="margin:6px 0 0">One move on its own with the expression: a solo move like the barrel turn, or an interlude move like Maya or Breathe. 0 turns it off.</p>
+        <div class="lbl">Improvise</div>
+        <label class="sw">Every <input id="impN" type="number" min="0" max="30" inputmode="numeric" style="width:84px"> combos</label>
+        <p class="note" style="margin:6px 0 0">Free time to improvise to the music, with no moves and no expression. 0 turns it off.</p>
+      </div>
+      <div class="panel">
+        <h3>Music</h3>
+        <div class="grid2" style="margin-top:0">
+          <label class="f">Tempo (BPM)<input id="bpm" type="text" inputmode="decimal" autocomplete="off"></label>
+          <button class="btn" id="tap" style="align-self:end">Tap tempo</button>
+        </div>
+        <div class="acts" style="margin-top:8px"><button class="btn" id="listen">Listen</button><button class="btn sm" id="lx2">×2</button><button class="btn sm" id="lh">÷2</button></div>
+        <p class="note" id="tapHint" style="margin-top:6px">Tap the beat a few times, starting on a 1. Your first tap becomes count 1. Or press Listen and The Loom hears the music through the microphone.</p>
+        <label class="f" style="margin-top:10px">Spotify link<input id="spot" type="url" placeholder="https://open.spotify.com/playlist/…"></label>
+        <div class="acts" style="margin-top:8px"><a class="btn" id="spotA" href="https://open.spotify.com" target="_blank" rel="noopener">Open in Spotify</a></div>
+        <p class="note" style="margin-top:8px">Paste a playlist, album or song link and the player shows here. Signed in to Spotify in this browser you get full songs, otherwise 30-second previews. You can also play a song file from your device, and The Loom finds its tempo:</p>
+        <input type="file" id="afile" accept="audio/*">
+        <iframe id="spotF" title="Spotify player" hidden style="width:100%;height:152px;border:0;border-radius:12px;margin-top:10px" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <audio id="aud" controls style="width:100%;margin-top:8px" hidden></audio>
+        <div id="bpmBox" hidden style="margin-top:10px"><p class="note" id="bpmMsg" style="margin:0 0 8px"></p><div class="acts" id="bpmFix" hidden><button class="btn sm" id="bpmX2">×2</button><button class="btn sm" id="bpmH">÷2</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="library" hidden>
+  <h2>Library</h2>
+  <p class="note">Every move the randomizer can use. Tap a move to change its counts, level or variations.</p>
+  <div class="bar2">
+    <label class="f">Search<input id="lq" type="search"></label>
+    <label class="f">Category<select id="lcat"></select></label>
+    <button class="btn pri" id="addMove">Add move</button>
+    <button class="btn" id="shareMoves">Share moves</button>
+    <button class="btn" id="getMoves">Add moves from a code</button>
+  </div>
+  <div id="libList"></div>
+</section>
+
+<section id="saved" hidden>
+  <div class="two">
+    <div>
+      <h2>Training</h2>
+      <p class="note">Combos you want to practise. Run them as a program and the timer goes through them in order.</p>
+      <div class="acts" style="margin:12px 0"><button class="btn pri" id="runFav">Run as program</button></div>
+      <div class="list" id="favList"></div>
+    </div>
+    <div>
+      <h2>Not for me</h2>
+      <p class="note">The randomizer won't give you these moves together again.</p>
+      <div class="list" id="disList" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<section id="rules" hidden>
+  <h2>Rules</h2>
+  <p class="note">Moves that don't go together. The randomizer always gives you one move per category, and never puts these together.</p>
+  <h3 style="margin-top:20px">Solo moves</h3>
+  <p class="note">Done on their own, with nothing else layered on top.</p>
+  <div class="list" id="soloList"></div>
+  <h3 style="margin-top:24px">Interlude moves</h3>
+  <p class="note">Can come up on their own every few combos, together with the solo moves. Set how often in Practice.</p>
+  <div class="list" id="interList"></div>
+  <h3 style="margin-top:24px">Don't go together</h3>
+  <div class="panel" style="margin-bottom:12px">
+    <div class="bar2" style="margin:0">
+      <label class="f">This<select id="ra"></select></label>
+      <label class="f">doesn't go with<select id="rb"></select></label>
+      <button class="btn pri" id="addRule">Add rule</button>
+    </div>
+  </div>
+  <div class="list" id="ruleList"></div>
+</section>
+
+<section id="challenges" hidden>
+  <div class="two">
+    <div>
+      <h2>Make a challenge</h2>
+      <div class="panel" style="margin-top:12px">
+        <label class="f">Title<input id="chT" maxlength="80"></label>
+        <label class="f" style="margin-top:10px">Note for the dancers<textarea id="chN" maxlength="400"></textarea></label>
+        <div class="lbl">Combos</div>
+        <div id="chPick" class="list"></div>
+        <div class="acts" style="margin-top:12px"><button class="btn pri" id="chMake">Create challenge</button></div>
+      </div>
+      <h3 style="margin-top:24px">Got a code?</h3>
+      <div class="panel">
+        <label class="f">Paste a challenge code<textarea id="chCode"></textarea></label>
+        <div class="acts" style="margin-top:10px"><button class="btn" id="chImp">Add challenge</button></div>
+      </div>
+    </div>
+    <div>
+      <h2>My challenges</h2>
+      <div class="list" id="chMine" style="margin-top:12px"></div>
+      <div id="boardWrap" hidden><h2 style="margin-top:28px">Board</h2>
+      <p class="note" id="boardNote">Challenges posted by everyone who has this page.</p>
+      <div class="list" id="board"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="chor" hidden>
+  <div id="chList">
+    <h2>Choreography</h2>
+    <p class="note">Build a choreography on a song, eight by eight. Solo, or for the whole group with formations.</p>
+    <div class="acts" style="margin:12px 0"><button class="btn pri" id="chorNew">New choreography</button><button class="btn" id="chorImp">Add from a code</button></div>
+    <div class="list" id="chorItems"></div>
+  </div>
+  <div id="chEd" hidden>
+    <div class="acts" style="margin-bottom:12px"><button class="btn sm" id="ceBack">All choreographies</button></div>
+    <div class="prac">
+      <div class="col">
+        <div class="panel">
+          <label class="f">Title<input id="ceTitle" maxlength="80"></label>
+          <div class="lbl">Mode</div>
+          <div class="chips"><button class="chip" data-cmode="solo" style="--c:var(--cu)">Solo</button><button class="chip" data-cmode="group" style="--c:var(--cu)">Group</button></div>
+        </div>
+        <div class="panel">
+          <div class="tline"><div class="time" id="ceTime">0:00</div><div class="beat" id="ceBeat"></div></div>
+          <div class="tl" id="ceTl"></div>
+          <div class="next" id="ceNow"></div>
+          <p class="note" id="ceNext" style="margin:4px 0 0"></p>
+          <div class="acts" style="margin-top:10px">
+            <button class="btn pri" id="ceGo">Play</button>
+            <button class="btn" id="ceStart">Back to start</button>
+            <button class="btn" id="ceOne">Block 1 starts here</button>
+            <button class="btn" id="ceFs">Full screen</button>
+          </div>
+          <div class="grid2">
+            <label class="f">Speed<select id="ceRate"><option value="1">100%</option><option value="0.9">90%</option><option value="0.85">85%</option><option value="0.75">75%</option><option value="0.6">60%</option></select></label>
+            <label class="f">Loop from<select id="ceLa"></select></label>
+            <label class="f">to<select id="ceLb"></select></label>
+          </div>
+          <label class="sw" style="margin-top:10px"><input type="checkbox" id="ceLoop"> Repeat these blocks</label>
+        </div>
+        <div class="list" id="ceBlocks"></div>
+        <div class="acts"><button class="btn pri" id="ceAdd">Add block</button></div>
+      </div>
+      <div class="col">
+        <div class="panel">
+          <h3>Song</h3>
+          <p class="note" id="ceSong"></p>
+          <input type="file" id="ceFile" accept="audio/*">
+          <audio id="ceAud" controls hidden style="width:100%;margin-top:8px"></audio>
+          <div class="grid2">
+            <label class="f">Tempo (BPM)<input id="ceBpm" type="text" inputmode="decimal" autocomplete="off"></label>
+            <label class="f">Block 1 starts at (sec)<input id="ceOff" type="text" inputmode="decimal" autocomplete="off"></label>
+          </div>
+          <p class="note" id="ceMsg" style="margin-top:8px"></p>
+          <div class="acts"><button class="btn sm" id="ceX2">×2</button><button class="btn sm" id="ceH">÷2</button><button class="btn" id="ceMap">Map sections</button><button class="btn pri" id="ceMapDone" hidden>Done mapping</button></div>
+        </div>
+        <div class="panel">
+          <h3>Share</h3>
+          <p class="note">The code carries the blocks and your own moves. The song stays on this device, so each dancer loads her own copy once.</p>
+          <div class="acts"><button class="btn" id="ceCopy">Copy code</button><button class="btn bad" id="ceDel">Delete choreography</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prefs" hidden>
+  <h2>Settings</h2>
+  <div class="two" style="margin-top:12px">
+    <div class="panel">
+      <h3>You</h3>
+      <label class="f">Your name<input id="pName" maxlength="40"></label>
+      <label class="f" style="margin-top:10px">Stage name (optional)<input id="pStage" maxlength="40"></label>
+      <label class="f" style="margin-top:10px">Your team<input id="pTeam" maxlength="40"></label>
+      <label class="sw" style="margin-top:8px"><input type="checkbox" id="pNoTeam"> I'm not in a team</label>
+      <h3 style="margin-top:22px">Colours</h3>
+      <div class="list" id="palList"></div>
+      <h3 style="margin-top:22px">Defaults</h3>
+      <label class="sw"><input type="checkbox" id="pBeep"> Sound when the combo changes</label>
+      <p class="note" style="margin-top:10px">Layers, levels, timer and tempo are remembered from the Practice tab.</p>
+    </div>
+    <div class="panel">
+      <h3>Data file</h3>
+      <div id="fsYes" hidden>
+        <p class="note">Keep everything in a file on this computer as well. Every change is saved there automatically, so clearing the browser loses nothing. Put the file in Google Drive or Dropbox for an extra copy.</p>
+        <p id="fsStatus" style="margin:8px 0;font-weight:500"></p>
+        <div class="acts"><button class="btn pri" id="fsNew">Create data file</button><button class="btn" id="fsOpen">Use an existing file</button><button class="btn pri" id="fsRe" hidden>Reconnect file</button><button class="btn" id="fsOff" hidden>Stop using file</button></div>
+      </div>
+      <p class="note" id="fsNo">This browser can’t save to a file automatically (phones, Safari and Firefox). Use Download backup below now and then. On a laptop, Chrome or Edge can.</p>
+      <h3 style="margin-top:22px">Songs on this device</h3>
+      <div class="list" id="songList"></div>
+      <h3 style="margin-top:22px">Install</h3>
+      <p class="note">Open The Loom from its web link and install it like an app. Chrome or Edge on a laptop and Chrome on Android: the Install app button at the top, or Install in the browser menu. iPhone: Safari, Share, then Add to Home Screen.</p>
+    </div>
+    <div class="panel">
+      <h3>Backup</h3>
+      <p class="note">Your library, rules, training and challenges are saved automatically. Keep a backup file or move everything to another device.</p>
+      <p id="lastBk" style="font-weight:500;margin:0 0 10px"></p>
+      <div class="acts"><button class="btn" id="exp">Download backup</button><button class="btn" id="expCopy">Copy backup</button><label class="btn" for="impF">Load backup</label></div>
+      <input type="file" id="impF" accept="application/json,.json" hidden>
+      <h3 style="margin-top:22px">Start over</h3>
+      <div class="acts"><button class="btn bad" id="resetLib">Restore original moves and rules</button></div>
+      <p class="note" id="verLine" style="margin-top:18px"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<nav class="bnav" id="bnav"></nav>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox" role="dialog" aria-modal="true"></div></div>
+<div class="stage" id="stage" hidden>
+  <div class="stop"><div id="sProg" class="note"></div><button class="btn" id="sExit">Exit stage view</button></div>
+  <div id="sCombo" style="flex:1"></div>
+  <div class="tline"><div class="time" id="sTime"></div><div class="beat" id="sBeat"></div></div>
+  <div class="next" id="sNext"></div>
+  <div class="acts"><button class="btn pri big" id="sGo">Start</button><button class="btn pri big" id="sPlay" hidden>Play song &amp; start</button><button class="btn big" id="sOne">This is the 1</button><button class="btn big" id="sSkip">Next now</button></div>
+</div>
+<div class="stage focus" id="cStage" hidden>
+  <div class="stop"><div id="cHead" style="font-family:Marcellus,serif;font-size:clamp(18px,2.6vw,28px)"></div><div class="cbar"><button class="btn" id="cGo">Play</button><button class="btn" id="cExit">Exit full screen</button></div></div>
+  <div id="cCombo" style="flex:1"></div>
+  <div class="tline"><div class="time" id="cTime"></div><div class="beat" id="cBeat"></div></div>
+  <div class="next" id="cNext"></div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+/* =====================================================================
+   ΚΕΙΜΕΝΑ / TEXTS
+   Εδώ αλλάζεις τα κείμενα της οθόνης καλωσορίσματος και του Help.
+   Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
+   Edit the welcome screen and Help texts here, only between the ` ` quotes.
+   ===================================================================== */
+const APP_VERSION='1.0';
+const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
+const TEXTS={
+el:{
+ welcomeTitle:`Καλώς ήρθες στο The Loom`,
+ welcomeIntro:`Εργαλείο για drills και layering στο Tribal Fusion belly dance, και για δημιουργία μίνι χορογραφιών.`,
+ name:`Όνομα`,stage:`Stage name (προαιρετικό)`,team:`Ομάδα`,noTeam:`Δεν ανήκω σε ομάδα`,
+ howTitle:`Πώς ξεκινάς`,
+ how:[
+  `Στο tab <b>Practice</b>, πάτα <b>Randomize</b> για έναν τυχαίο συνδυασμό κινήσεων.`,
+  `Πάτα <b>Start timer</b> και ο συνδυασμός αλλάζει κάθε συγκεκριμένα δευτερόλεπτα ή κάθε συγκεκριμένα οχτάρια.`,
+  `Φόρτωσε ένα τραγούδι στο <b>Music</b>, και ο timer μετράει τα οχτάρια στον ρυθμό του τραγουδιού.`,
+  `Οτιδήποτε άλλο το βρίσκεις στο <b>Help</b>.`],
+ start:`Ξεκινάμε`,
+ helpTitle:`Help`,
+ help:[
+  [`Practice`,[
+   `<b>Randomize:</b> σου δίνει έναν συνδυασμό, μία κίνηση από κάθε κατηγορία που έχεις επιλέξει. Διαλέγεις πόσα layers, από ποιες κατηγορίες και το επίπεδο δυσκολίας.`,
+   `<b>Κλείδωμα</b> {LOCK}: κρατάει μια κίνηση όταν ξαναπατάς Randomize. Το βελάκι {RE} αλλάζει μόνο αυτό το layer.`,
+   `<b>Χρόνοι:</b> κάθε κίνηση έχει τους χρόνους που έχει οριστεί να κρατάει στη <b>Library</b>. Στο Practice μπορείς να τους αλλάξεις μόνο για τον συγκεκριμένο συνδυασμό (¼, ½, 1… 8). Για να αλλάξουν μόνιμα, άλλαξέ τους στη Library.`,
+   `<b>Save to training:</b> σώζει τον συνδυασμό για εξάσκηση.`,
+   `<b>Not for me:</b> ο συνδυασμός δεν σου ταιριάζει και δεν θα ξαναεμφανιστεί.`,
+   `<b>Doesn't work:</b> διαλέγεις δύο κινήσεις που δεν μπορούν να γίνουν μαζί, και έτσι δεν θα ξαναεμφανιστούν μαζί.`,
+   `<b>Timer:</b> αλλάζει συνδυασμό κάθε συγκεκριμένα δευτερόλεπτα ή οχτάρια. Λίγο πριν την αλλαγή δείχνει τον επόμενο και, αν θες, τον λέει και δυνατά.`,
+   `<b>Interlude:</b> κάθε λίγους συνδυασμούς εμφανίζεται μία κίνηση μόνη της, όπως για παράδειγμα Maya, Breathe ή barrel turn.`,
+   `<b>Improvise:</b> ελεύθερος χορός, χωρίς συγκεκριμένες κινήσεις και χωρίς συγκεκριμένη έκφραση.`,
+   `<b>Μουσική και tempo:</b> φόρτωσε τραγούδι από τη συσκευή σου και το εργαλείο βρίσκει μόνο του το BPM. Αλλιώς πάτα <b>Tap tempo</b> στον ρυθμό, ή <b>Listen</b> για να ακούσει τη μουσική από το μικρόφωνο. <b>This is the 1:</b> πάτα το πάνω σε ένα 1 και το μέτρημα στρώνει.`,
+   `<b>Full screen / Stage view:</b> ο συνδυασμός σε μεγάλα γράμματα, για να τον βλέπεις από απόσταση.`]],
+  [`Library`,[`Όλες οι κινήσεις. Αλλάζεις χρόνους, επίπεδο και παραλλαγές, προσθέτεις δικές σου, και τις μοιράζεσαι με <b>Share moves</b>.`]],
+  [`Saved`,[`Οι συνδυασμοί σου για εξάσκηση. Το <b>Run as program</b> τους παίζει με τη σειρά, με τον timer.`]],
+  [`Rules`,[`Ποιες κινήσεις δεν μπαίνουν μαζί. Ανοίγεις, κλείνεις ή προσθέτεις κανόνες.`]],
+  [`Challenges`,[`Μαζεύεις συνδυασμούς σε ένα challenge και το στέλνεις στις άλλες με κωδικό. Αν περιέχει δικές σου κινήσεις, τους προτείνει να τις προσθέσουν.`]],
+  [`Choreography`,[
+   `Φτιάχνεις χορογραφία πάνω σε τραγούδι, μπλοκ-μπλοκ, σε οχτάρια ή σε δευτερόλεπτα για ελεύθερα κομμάτια.`,
+   `<b>Group:</b> σχηματισμοί, κατεύθυνση, και διαφορετικές κινήσεις για Group A και B.`,
+   `<b>Map sections:</b> πατάς κάθε φορά που αλλάζει η μουσική και φτιάχνονται τα μπλοκ.`,
+   `<b>Πού κοιτάς:</b> σε κάθε μπλοκ διαλέγεις front, 3/4, showgirl, πλάι ή πλάτη, δεξιά ή αριστερά.`,
+   `Πρόβα με αργό παίξιμο, επανάληψη μπλοκ και full screen.`,
+   `Το τραγούδι μένει στη συσκευή. Όταν στέλνεις χορογραφία, η άλλη φορτώνει το δικό της αντίγραφο.`]],
+  [`Settings`,[`Όνομα και ομάδα, χρώματα, backup, τραγούδια που έχεις σώσει, και εγκατάσταση σαν εφαρμογή.`]],
+  [`Σημαντικό: τα δεδομένα σου`,[`Όλα μένουν <b>μόνο σε αυτή τη συσκευή</b>. Κάνε <b>Download backup</b> στα Settings πού και πού, ειδικά πριν αλλάξεις κινητό. Αν δεις κάτι παράξενο μετά από ενημέρωση, κλείσε εντελώς την εφαρμογή και άνοιξέ τη ξανά.`]]],
+ showWelcome:`Δες ξανά την οθόνη καλωσορίσματος`,
+ close:`Κλείσιμο`,
+ backupNag:`Πέρασε ένας μήνας από το τελευταίο σου backup. Κράτα ένα αντίγραφο για να μη χάσεις τις κινήσεις, τα αγαπημένα και τις χορογραφίες σου.`,
+ backupNow:`Backup τώρα`,later:`Αργότερα`},
+en:{
+ welcomeTitle:`Welcome to The Loom`,
+ welcomeIntro:`A tool for drills and layering in Tribal Fusion belly dance, and for creating mini choreographies.`,
+ name:`Name`,stage:`Stage name (optional)`,team:`Team`,noTeam:`I'm not in a team`,
+ howTitle:`How to start`,
+ how:[
+  `In the <b>Practice</b> tab, press <b>Randomize</b> for a random combo of moves.`,
+  `Press <b>Start timer</b> and the combo changes every set number of seconds or every set number of eights.`,
+  `Load a song in <b>Music</b> and the timer counts the eights to the song's beat.`,
+  `Everything else is in <b>Help</b>.`],
+ start:`Let's go`,
+ helpTitle:`Help`,
+ help:[
+  [`Practice`,[
+   `<b>Randomize:</b> gives you a combo, one move from each category you've picked. Choose how many layers, which categories and the difficulty level.`,
+   `<b>Lock</b> {LOCK}: keeps a move when you randomize again. The arrows {RE} change just that layer.`,
+   `<b>Counts:</b> each move has the counts set for it in the <b>Library</b>. In Practice you can change them for this combo only (¼, ½, 1… 8). To change them for good, change them in the Library.`,
+   `<b>Save to training:</b> keeps the combo for practice.`,
+   `<b>Not for me:</b> the combo isn't for you and won't come up again.`,
+   `<b>Doesn't work:</b> pick two moves that can't be done together, so they won't come up together again.`,
+   `<b>Timer:</b> changes the combo every set number of seconds or eights. Just before the change it shows the next one and, if you like, says it out loud.`,
+   `<b>Interlude:</b> every few combos, one move comes up on its own, for example Maya, Breathe or a barrel turn.`,
+   `<b>Improvise:</b> free dancing, with no set moves and no set expression.`,
+   `<b>Music and tempo:</b> load a song from your device and The Loom finds its BPM. Or press <b>Tap tempo</b> to the beat, or <b>Listen</b> to hear the music through the microphone. <b>This is the 1:</b> press it on a 1 and the count lines up.`,
+   `<b>Full screen / Stage view:</b> the combo in big letters, to see it from across the room.`]],
+  [`Library`,[`All the moves. Change counts, levels and variations, add your own, and share them with <b>Share moves</b>.`]],
+  [`Saved`,[`Your combos for practice. <b>Run as program</b> plays them in order with the timer.`]],
+  [`Rules`,[`Which moves don't go together. Turn rules on or off, or add your own.`]],
+  [`Challenges`,[`Put combos together in a challenge and send it to the others with a code. If it has moves of your own, they're offered to add them.`]],
+  [`Choreography`,[
+   `Build a choreography on a song, block by block, in eights, or in seconds for free sections.`,
+   `<b>Group:</b> formations, facing, and different moves for group A and B.`,
+   `<b>Map sections:</b> press each time the music changes and the blocks are made for you.`,
+   `<b>Facing:</b> for each block choose front, 3/4, showgirl, side or back, right or left.`,
+   `Rehearse with slower playback, looped blocks and full screen.`,
+   `The song stays on your device. When you share a choreography, the others load their own copy.`]],
+  [`Settings`,[`Name and team, colours, backup, saved songs, and installing as an app.`]],
+  [`Important: your data`,[`Everything stays <b>only on this device</b>. Use <b>Download backup</b> in Settings now and then, especially before changing phones. If something looks odd after an update, close the app completely and open it again.`]]],
+ showWelcome:`See the welcome screen again`,
+ close:`Close`,
+ backupNag:`It's been a month since your last backup. Keep a copy so you don't lose your moves, training and choreographies.`,
+ backupNow:`Back up now`,later:`Later`}};
+/* ===================================================================== */
+const CATS=[
+ {id:'head',name:'Head',c:'#e2b35b'},{id:'shoulders',name:'Shoulders',c:'#d8955a'},{id:'chest',name:'Chest',c:'#d4645a'},
+ {id:'torso',name:'Torso',c:'#b77fb0'},{id:'hips',name:'Hips',c:'#4cc3b2'},{id:'shimmies',name:'Shimmies',c:'#e8d27a'},
+ {id:'base',name:'Legs & base',c:'#c9a27e'},{id:'arms',name:'Arms',c:'#7fa7e0'},{id:'steps',name:'Steps',c:'#e39a7a'},
+ {id:'expression',name:'Expression',c:'#e586a8'}];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const PALS={umber:{name:'Umber and copper',meta:'#17100c',sw:['#17100c','#d8955a','#e6bb62','#4cc3b2'],cats:Object.fromEntries(CATS.map(c=>[c.id,c.c]))},
+ oxblood:{name:'Oxblood and antique gold',meta:'#120b0c',sw:['#120b0c','#c9a24a','#b3394a','#d4a9a1'],cats:{head:'#c9a24a',shoulders:'#c47a4e',chest:'#b8434f',torso:'#9c6b8e',hips:'#5f9e94',shimmies:'#d4b866',base:'#a98c74',arms:'#7389b8',steps:'#c98a74',expression:'#c47c93'}},
+ indigo:{name:'Indigo and henna',meta:'#0f1222',sw:['#0f1222','#d9823f','#e2b55a','#9fb0e6'],cats:{head:'#e2b55a',shoulders:'#d9823f',chest:'#dc6e66',torso:'#a98bc9',hips:'#5fb3a8',shimmies:'#e6cf7a',base:'#b9a183',arms:'#8fa3e8',steps:'#e39a7a',expression:'#d987a8'}},
+ kuchi:{name:'Kuchi silver',meta:'#101618',sw:['#101618','#4fb3aa','#cfc9bb','#e8866b'],cats:{head:'#cfc9bb',shoulders:'#e0a37a',chest:'#e07a5f',torso:'#b08fc0',hips:'#4fb3aa',shimmies:'#e3cf8a',base:'#a9b0a8',arms:'#7fa8d8',steps:'#d99a85',expression:'#e08aa6'}}};
+function applyPal(p){if(!PALS[p]&&typeof S!=='undefined'&&S.set){S.set.pal='oxblood';p='oxblood'}const P=PALS[p]||PALS.oxblood;document.documentElement.dataset.pal=PALS[p]?p:'oxblood';CATS.forEach(c=>{c.c=P.cats[c.id]||c.c});const m=document.querySelector('meta[name=theme-color]');if(m)m.content=P.meta}
+const DIR=['Clockwise','Counter-clockwise'],SIDE=['Right','Left'],SIDES=['Right','Left','Alternating'],SH=['Both','Right','Left','Alternating'];
+const TRAVEL=['In place','Forward','Backward','To the right','To the left','Turn in place','Circle in space'];
+const M=(id,cat,name,c,d,v,extra)=>Object.assign({id,cat,name,c,d,v:v||[]},extra||{});
+const DEF_LIB=[
+ M('h_slide','head','Head slides',2,2,[['Side to side','Front–back']]),
+ M('h_square','head','Head squares',4,3,[DIR]),
+ M('h_circle','head','Head circle',4,3,[DIR]),
+ M('h_fig8','head','Head figure 8',4,3,[['Start right','Start left']]),
+ M('s_pop','shoulders','Shoulder pop / lock',1,1,[SH]),
+ M('s_shimmy','shoulders','Shoulder shimmy',8,1),
+ M('s_roll','shoulders','Shoulder rolls',2,1,[['Forward','Backward'],SH]),
+ M('s_lift','shoulders','Shoulder lift / drop',2,1,[SH]),
+ M('s_square','shoulders','Shoulder squares',4,2,[['Both','Right','Left']],{note:'Front → up → back → down'}),
+ M('s_fig8','shoulders','Shoulder figure 8',4,2,[['Both','Right','Left']]),
+ M('c_lift','chest','Chest lifts / drops',2,1),
+ M('c_slide','chest','Chest slides',2,2),
+ M('c_square','chest','Chest squares',4,2,[DIR]),
+ M('c_circle','chest','Chest circles',4,2,[DIR]),
+ M('c_fig8','chest','Chest figure 8',4,3,[['Start right','Start left']],{note:'Top to bottom'}),
+ M('c_side','chest','Sidewinder',4,3,[['Start right','Start left']],{note:'Bottom to top',inter:true}),
+ M('t_wave','torso','Body wave',4,2,[['Top down','Bottom up']]),
+ M('t_roll','torso','Belly roll',4,2,[['Top down','Bottom up']]),
+ M('t_flutter','torso','Belly flutter',8,3),
+ M('t_upabs','torso','Upper abs in / out',2,2),
+ M('t_lowabs','torso','Lower abs in / out',2,2),
+ M('t_spiral','torso','Spiral',8,3,[],{note:'Head → chest → hips and back'}),
+ M('t_breathe','torso','Breathe',8,1,[],{solo:true,inter:true,note:'Take a breath, reset your posture'}),
+ M('p_lift','hips','Hip lift / drop',2,1,[SIDES]),
+ M('p_lock','hips','Hip locks',1,2,[SIDES]),
+ M('p_slide','hips','Hip slides',2,1),
+ M('p_twist','hips','Hip twist',2,1,[SIDES]),
+ M('p_tilt','hips','Pelvic tilt',2,1,[['Forward','Back','Forward & back']]),
+ M('p_circle','hips','Hip circles',4,1,[DIR]),
+ M('p_omi','hips','Omi',2,2,[DIR]),
+ M('p_h8','hips','Horizontal figure 8',4,1,[['Forward','Backward']]),
+ M('p_maya','hips','Maya',4,2,[['Start right','Start left']],{inter:true}),
+ M('p_taxeem','hips','Taxeem',8,2,[['Start right','Start left']]),
+ M('p_half','hips','Half circles',2,1,[['Front','Back']]),
+ M('sh_egy','shimmies','Egyptian shimmy',8,1),
+ M('sh_choo','shimmies','Choo-choo',8,2,[TRAVEL]),
+ M('sh_turk','shimmies','Turkish shimmy',8,2,[TRAVEL]),
+ M('sh_over','shimmies','Over shimmy',8,2,[TRAVEL]),
+ M('b_flat','base','Flat',8,1),
+ M('b_rel','base','Relevé',8,1),
+ M('b_plie','base','Plié',8,1),
+ M('b_shift','base','Weight shifts',2,1,[],{note:'Right – left'}),
+ M('a_snake','arms','Snake arms',4,1,[['Alternating','Together']],{kind:'move',inter:true}),
+ M('a_wave','arms','Arm wave',4,2,[['Outward','Inward'],['Both','Right','Left']],{kind:'move'}),
+ M('a_across','arms','Arm wave across',4,2,[['Left → right','Right → left']],{kind:'move'}),
+ M('a_floreo','arms','Floreo',2,2,[['Both','Right','Left']],{kind:'wrist',note:'Done in an arm position'}),
+ M('a_rise','arms','Arms rise',4,1,[['From outside','From inside']],{kind:'move'}),
+ M('a_lower','arms','Arms lower',4,1,[['From outside','From inside']],{kind:'move'}),
+ M('a_p_basic','arms','Basic',8,1,[],{kind:'pos',note:'Arms out to the side'}),
+ M('a_p_fs','arms','One front, one side',8,1,[['Right in front','Left in front']],{kind:'pos'}),
+ M('a_p_uf','arms','One up, one front',8,1,[['Right up','Left up']],{kind:'pos'}),
+ M('a_p_us','arms','One up, one side',8,1,[['Right up','Left up']],{kind:'pos'}),
+ M('a_p_crown','arms','Crown',8,1,[],{kind:'pos',note:'Both arms rounded above the head'}),
+ M('a_p_hips','arms','Hands on hips',8,1,[],{kind:'pos'}),
+ M('a_path','arms','Arm pathway',8,2,[],{kind:'path',note:'3–4 positions, slowly'}),
+ M('st_cross','steps','Σταυρώνω, δείχνω',2,1,[SIDE]),
+ M('st_toe','steps','Πατάω μύτη',2,1,[SIDE]),
+ M('st_fwd','steps','Βήματα μπροστά',4,1),
+ M('st_back','steps','Βήματα πίσω',4,1),
+ M('st_vine','steps','Grapevine',4,2,[['To the right','To the left']]),
+ M('st_xturn','steps','Cross turn',4,2,[SIDE]),
+ M('st_rturn','steps','Reverse turn',4,2,[SIDE]),
+ M('st_barrel','steps','Barrel turn',4,3,[SIDE],{solo:true}),
+ M('st_passe','steps','Πασέ',2,2,[SIDE]),
+ M('st_ssp','steps','Βήμα-βήμα-πασέ',4,2,[SIDE]),
+ M('st_pdb','steps','Pas de bourrée',2,2,[SIDE]),
+ M('st_bc','steps','Ball change',1,1,[SIDE]),
+ M('st_rond_f','steps','Ronde μπρος',2,2,[SIDE]),
+ M('st_rond_b','steps','Ronde πίσω',2,2,[SIDE]),
+ M('e_neutral','expression','Neutral',0,1),M('e_joy','expression','Joy',0,1),M('e_anger','expression','Anger',0,1),M('e_sexy','expression','Sexy',0,1),M('e_power','expression','Power',0,1)];
+const TURNS=['st_xturn','st_rturn','st_barrel'];
+const DEF_RULES=[
+ {id:'r1',a:{ids:['sh_choo']},b:{ids:['b_flat','b_plie']},why:'Choo-choo is only done on relevé'},
+ {id:'r2',a:{cats:['steps']},b:{ids:['b_shift']},why:'A step already shifts the weight'},
+ {id:'r3',a:{ids:TURNS},b:{ids:['b_plie']},why:'Turns are not done in plié'},
+ {id:'r4',a:{ids:TURNS},b:{cats:['head']},why:'The head is spotting'},
+ {id:'r5',a:{ids:['t_wave']},b:{cats:['chest','hips'],except:['p_maya']},why:'Body wave already uses chest and hips (Maya is fine)'},
+ {id:'r6',a:{ids:['t_spiral']},b:{cats:['head','shoulders','chest','hips','shimmies','base']},why:'Spiral goes only with steps and arms'},
+ {id:'r7',a:{ids:['p_tilt']},b:{ids:['t_lowabs']},why:'Same muscles'},
+ {id:'r8',a:{ids:['t_upabs']},b:{cats:['chest']},why:'Upper abs drive the chest'},
+ {id:'r10',a:{cats:['shimmies']},b:{cats:['steps']},dir:true,why:'A travelling shimmy with a step goes in place or the same way as the step'},
+ {id:'r9',a:{ids:['s_roll','s_lift','s_square','s_fig8']},b:{ids:['a_snake','a_wave','a_across','a_rise','a_lower']},side:true,why:'Big shoulder moves clash with arm moves. One shoulder with the other arm is fine. Arm positions are fine.'}
+].map(r=>Object.assign(r,{on:true}));
+const BODY=CATS.filter(c=>c.id!=='expression');
+const DEF_SET={pal:'oxblood',expr:true,voice:false,inter:7,improv:8,layers:3,cats:BODY.map(c=>c.id),levels:[1,2,3],mode:'sec',secs:30,eights:4,warn:5,bpm:100,beep:true,name:'',team:'',spotify:''};
+const KEY='theloom.v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);
+function fresh(){return{lib:clone(DEF_LIB),rules:clone(DEF_RULES),set:clone(DEF_SET),cur:[],favs:[],dislikes:[],chals:[],chor:[],t:0}}
+function fill(o){const f=fresh();if(!o||typeof o!=='object')return f;for(const k of Object.keys(f)){if(o[k]===undefined)o[k]=f[k]}o.set=Object.assign(clone(DEF_SET),o.set||{});return o}
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=fill(JSON.parse(raw))}catch(e){}
+let DB=null,saveT=null,writing=false,again=false;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{pushDb();fsWrite()},900)}
+async function pushDb(){if(!DB)return;if(writing){again=true;return}writing=true;try{await DB.db.doc('data/users/'+DB.id+'/loom').set({json:JSON.stringify(S),t:S.t})}catch(e){}writing=false;if(again){again=false;pushDb()}}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- moves & rules ---------- */
+const mv=id=>S.lib.find(m=>m.id===id);
+const positions=()=>S.lib.filter(m=>m.cat==='arms'&&m.kind==='pos');
+function genPath(){const ps=positions().map(p=>p.name);if(ps.length<2)return'';const n=3+Math.floor(Math.random()*2),out=[rnd(ps)];while(out.length<n){const p=rnd(ps);if(p!==out[out.length-1])out.push(p)}return out.join(' → ')}
+function makeLayer(m){const vars=(m.v||[]).filter(g=>g.length).map(g=>rnd(g));
+ if(m.kind==='path'){const p=genPath();if(p)vars.unshift(p)}
+ if(m.kind==='wrist'){const ps=positions().filter(p=>p.id!=='a_p_hips');if(ps.length)vars.push('in '+rnd(ps).name)}
+ return{id:m.id,cat:m.cat,name:m.name,vars,c:m.c,d:m.d,solo:!!m.solo,note:m.note||''}}
+const sideOf=L=>L.vars.includes('Right')?'R':L.vars.includes('Left')?'L':null;
+const hit=(sel,L)=>((sel.ids||[]).includes(L.id)||(sel.cats||[]).includes(L.cat))&&!(sel.except||[]).includes(L.id);
+const STEP_DIR={st_fwd:['Forward'],st_back:['Backward'],st_xturn:['Turn in place'],st_rturn:['Turn in place'],st_barrel:['Turn in place']};
+function dirOk(a,b){const sh=a.cat==='shimmies'?a:b,st=sh===a?b:a,tr=sh.vars.find(v=>TRAVEL.includes(v));if(!tr||tr==='In place')return true;
+ let ok=STEP_DIR[st.id]||[];if(st.id==='st_vine')ok=st.vars.filter(v=>v==='To the right'||v==='To the left');return ok.includes(tr)}
+function clash(x,y){if(x.cat==='expression'||y.cat==='expression')return null;if(x.solo||y.solo)return'solo';
+ for(const r of S.rules){if(!r.on)continue;if((hit(r.a,x)&&hit(r.b,y))||(hit(r.a,y)&&hit(r.b,x))){if(r.side){const a=sideOf(x),b=sideOf(y);if(a&&b&&a!==b)continue}if(r.dir&&dirOk(x,y))continue;return r}}return null}
+function ok(list){for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++)if(clash(list[i],list[j]))return false;return true}
+const isEx=l=>l.cat==='expression';
+const ckey=list=>list.filter(l=>!isEx(l)).map(l=>l.id).sort().join('+');
+const disliked=list=>S.dislikes.some(d=>d.key===ckey(list));
+const order=list=>list.slice().sort((a,b)=>CATS.findIndex(c=>c.id===a.cat)-CATS.findIndex(c=>c.id===b.cat));
+function eligible(cat,n){return S.lib.filter(m=>m.cat===cat&&S.set.levels.includes(m.d)&&(n===1||!m.solo))}
+const exprs=()=>S.lib.filter(m=>m.cat==='expression');
+function withExpr(list,keepE){const out=list.filter(l=>!isEx(l));if(S.set.expr===false)return out;let e=keepE;if(!e){const es=exprs();if(es.length)e=makeLayer(rnd(es))}if(e)out.push(e);return out}
+const neutral=()=>{const m=mv('e_neutral')||exprs()[0];return m?makeLayer(m):null};
+function build(all){const keepE=all.find(isEx),body=all.filter(l=>!isEx(l));
+ const r=buildBody(body);return r?withExpr(r,keepE):null}
+function buildBody(keep){const N=Math.max(S.set.layers,keep.length);let last=null;
+ for(let a=0;a<150;a++){const out=keep.slice();
+  if(!out.some(l=>l.solo)){
+   for(const c of shuffle(S.set.cats.filter(c=>CAT[c]&&c!=='expression'&&!out.some(l=>l.cat===c)))){if(out.length>=N)break;
+    let got=false;for(const m of shuffle(eligible(c,N))){for(let v=0;v<6&&!got;v++){const L=makeLayer(m);if(ok([...out,L])){out.push(L);got=true}}if(got)break}}}
+  if(!out.length)return null;last=out;
+  if(!disliked(out)&&out.length>=Math.min(N,S.set.cats.filter(c=>c!=='expression').length))return order(out)}
+ return last?order(last):null}
+const diffSum=list=>list.reduce((s,l)=>s+(l.d||1),0);
+const levelName=n=>n<=1?'Easy':n===2?'Medium':'Hard';
+function diffLabel(list){list=list.filter(l=>!isEx(l)&&!l.improv);if(!list.length)return'';const s=diffSum(list),avg=s/list.length;return'Difficulty '+s+' · '+(avg<1.5&&list.length<4?'Easy':avg<2.2&&s<9?'Medium':'Hard')}
+const COUNTS=[0.25,0.5,1,2,3,4,5,6,7,8];
+const fc=c=>c===0.25?'¼':c===0.5?'½':c===0.75?'¾':String(c);
+const cLabel=c=>c?fc(c)+(c<=1?' count':' counts'):'';
+const subOf=L=>[...L.vars,isEx(L)?'':cLabel(L.c)].filter(Boolean).join(' · ');
+const cntSel=(i,c)=>'<select class="cnt" data-cnt="'+i+'" aria-label="Counts for this layer">'+[...new Set([...COUNTS,+c||1])].sort((a,b)=>a-b).map(v=>'<option value="'+v+'"'+(v===+c?' selected':'')+'>'+cLabel(v)+'</option>').join('')+'</select>';
+function sel2txt(sel){const p=[];(sel.cats||[]).forEach(c=>p.push('any '+(CAT[c]?CAT[c].name:c)+' move'));(sel.ids||[]).forEach(i=>{const m=mv(i);p.push(m?m.name:i)});let t=p.join(', ');if((sel.except||[]).length)t+=' (except '+sel.except.map(i=>mv(i)?mv(i).name:i).join(', ')+')';return t}
+
+/* ---------- tabs ---------- */
+const TABS=[['practice','Practice'],['library','Library'],['saved','Saved'],['rules','Rules'],['challenges','Challenges'],['chor','Choreography'],['prefs','Settings']];
+const navHtml=TABS.map(([id,n])=>'<a href="#'+id+'" data-t="'+id+'">'+n+'</a>').join('');
+$('#tabs').innerHTML=navHtml;$('#bnav').innerHTML=navHtml;
+function show(){if(typeof applyPal==='function')applyPal(S.set.pal);let t=location.hash.slice(1);if(!TABS.some(x=>x[0]===t))t='practice';
+ TABS.forEach(([id])=>{document.getElementById(id).hidden=id!==t});
+ document.querySelectorAll('[data-t]').forEach(a=>{if(a.dataset.t===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ render(t)}
+window.addEventListener('hashchange',show);
+function render(t){({practice:rPractice,library:rLib,saved:rSaved,rules:rRules,challenges:rChal,chor:rChor,prefs:rPrefs})[t]()}
+function who(){$('#who').textContent=[S.set.stage||S.set.name,S.set.noTeam?'':S.set.team].filter(Boolean).join(' · ')||'Tribal Fusion layering & drills'}
+
+/* ---------- practice ---------- */
+const ICON_LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const ICON_RE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/></svg>';
+function rowsHtml(list,ctrl,fresh){return list.map((L,i)=>{if(isEx(L)&&S.set.expr===false)return'';if(L.improv)return'<div class="row'+(fresh?' new':'')+'" style="--c:var(--gold)"><div class="thr"></div><div><div class="cat">Free time</div><div class="mv">Improvise</div><div class="sub">Dance freely to the music, no moves and no expression given, until the next combo.</div></div><div></div></div>';const c=CAT[L.cat]?CAT[L.cat].c:'#999';
+ const sub=ctrl&&!isEx(L)?esc(L.vars.join(' · '))+(L.vars.length?' · ':'')+cntSel(i,L.c):esc(subOf(L));
+ return'<div class="row'+(fresh?' new':'')+'" style="--c:'+c+'"><div class="thr"></div><div><div class="cat">'+(L.inter?'Interlude · ':'')+esc(CAT[L.cat]?CAT[L.cat].name:L.cat)+(L.solo&&!L.inter?' · solo':'')+'</div><div class="mv">'+esc(L.name)+'</div><div class="sub">'+sub+'</div></div>'+
+ (ctrl?'<div class="ra"><button class="ico" data-lock="'+i+'" aria-pressed="'+!!L.lock+'" aria-label="Lock this layer" title="Lock">'+ICON_LOCK+'</button><button class="ico" data-re="'+i+'" aria-label="Change this layer" title="Change this one">'+ICON_RE+'</button></div>':'<div></div>')+'</div>'}).join('')}
+let freshRows=false;
+function rCombo(){const list=S.cur||[];
+ $('#combo').innerHTML=list.length?rowsHtml(list,true,freshRows):'<div class="empty">No combo fits these choices. Pick more categories or levels, or loosen a rule.</div>';
+ const nb=list.filter(l=>!isEx(l)).length,ex=S.set.expr===false?'':' + expression';$('#lsum').textContent=isImp(list)?'Improvise':list.some(l=>l.inter)?'Interlude: one move on its own':nb?nb+' layer'+(nb>1?'s':'')+ex:'';$('#ldiff').textContent=diffLabel(list);
+ $('#sCombo').innerHTML=rowsHtml(list,false,false);fitStage();freshRows=false}
+function rSetup(){$('#lnum').textContent=S.set.layers;
+ $('#catChips').innerHTML=BODY.map(c=>'<button class="chip" style="--c:'+c.c+'" data-cat="'+c.id+'" aria-pressed="'+S.set.cats.includes(c.id)+'"><i></i>'+c.name+'</button>').join('');
+ $('#lvlChips').innerHTML=[1,2,3].map(n=>'<button class="chip" style="--c:var(--cu)" data-lvl="'+n+'" aria-pressed="'+S.set.levels.includes(n)+'">'+levelName(n)+'</button>').join('');
+ $('#interN').value=S.set.inter??7;$('#exprOn').checked=S.set.expr!==false;$('#impN').value=S.set.improv??8;$('#voiceOn').checked=!!S.set.voice;
+ $('#tmode').value=S.set.mode;$('#tvalL').firstChild.textContent=S.set.mode==='sec'?'Seconds':'Sets of 8';$('#tval').value=S.set.mode==='sec'?S.set.secs:S.set.eights;$('#twarn').value=S.set.warn;
+ $('#bpm').value=S.set.bpm;$('#spot').value=S.set.spotify||'';setSpot()}
+function rPractice(){rCombo();rSetup();rTimer()}
+function apply(list,fromTimer){if(!list){toast('No combo fits. Try more categories or levels.');return}if(S.set.expr!==false&&!list.some(isEx)&&!isImp(list)){const n=neutral();if(n)list=[...list,n]}S.cur=list.map(l=>Object.assign({},l,{lock:fromTimer?false:!!l.lock}));freshRows=true;save();rCombo()}
+let sinceInter=0;
+const interPool=()=>{const all=S.lib.filter(m=>m.solo||m.inter),f=all.filter(m=>S.set.levels.includes(m.d));return f.length?f:all};
+function interLayer(m){const L=makeLayer(m);L.inter=true;L.solo=true;return L}
+function interlude(keepE){const pool=interPool();if(!pool.length)return null;const m=rnd(pool),L=interLayer(m);return withExpr([L],m.id==='t_breathe'?neutral():keepE)}
+let sinceImp=0;
+const isImp=list=>(list||[]).some(l=>l.improv);
+const IMPROV=()=>[{id:'improv',cat:'improv',name:'Improvise',vars:[],c:0,d:0,improv:true}];
+function newCombo(keep){const body=keep.filter(l=>!isEx(l)),n=+S.set.inter||0,ni=+S.set.improv||0;sinceInter++;sinceImp++;
+ if(ni>0&&!body.length&&sinceImp>=ni){sinceImp=0;return IMPROV()}
+ if(n>0&&!body.length&&sinceInter>=n){sinceInter=0;const r=interlude(keep.find(isEx));if(r)return r}
+ return build(keep)}
+function randomize(){const keep=(S.cur||[]).filter(l=>l.lock);apply(newCombo(keep))}
+$('#rnd').onclick=randomize;
+$('#combo').addEventListener('change',e=>{const s=e.target.closest('[data-cnt]');if(s){const L=S.cur[+s.dataset.cnt];if(L){L.c=+s.value;save()}}});
+$('#combo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.lock){const L=S.cur[+b.dataset.lock];L.lock=!L.lock;save();rCombo()}
+ if(b.dataset.re){const i=+b.dataset.re,L=S.cur[i],others=S.cur.filter((_,j)=>j!==i);
+  if(L.inter){const ms=interPool().filter(m=>m.id!==L.id);if(ms.length){S.cur[i]=interLayer(rnd(ms));freshRows=true;save();rCombo()}else toast('No other interlude moves.');return}
+  const cands=shuffle((isEx(L)?exprs():eligible(L.cat,S.cur.filter(l=>!isEx(l)).length)).filter(m=>m.id!==L.id));
+  for(const m of cands){for(let v=0;v<6;v++){const n=makeLayer(m);if(ok([...others,n])){S.cur[i]=n;freshRows=true;save();rCombo();return}}}
+  const n=makeLayer(mv(L.id)||L);if(mv(L.id)){S.cur[i]=n;save();rCombo();toast('Only this move fits here. New variation.')}else toast('Nothing else fits with the other layers.')}});
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cat]');if(c&&c.closest('#catChips')){const id=c.dataset.cat,s=S.set.cats;S.set.cats=s.includes(id)?s.filter(x=>x!==id):[...s,id];save();rSetup()}
+ const l=e.target.closest('[data-lvl]');if(l){const n=+l.dataset.lvl,s=S.set.levels;if(s.includes(n)&&s.length===1){toast('Keep at least one level.');return}S.set.levels=s.includes(n)?s.filter(x=>x!==n):[...s,n];save();rSetup()}});
+$('#voiceOn').onchange=e=>{S.set.voice=e.target.checked;save();if(e.target.checked)say(['Voice on'],'')};
+$('#voiceTest').onclick=()=>say((S.cur||[]).map(l=>l.name),'Next: ');
+$('#impN').onchange=e=>{S.set.improv=Math.min(30,Math.max(0,Math.round(+e.target.value)||0));sinceImp=0;save();rSetup()};
+$('#exprOn').onchange=e=>{S.set.expr=e.target.checked;if(S.set.expr&&S.cur.length&&!S.cur.some(isEx)&&!isImp(S.cur)){const es=exprs();if(es.length)S.cur.push(makeLayer(rnd(es)))}T.next=null;save();rCombo();tick()};
+$('#interN').onchange=e=>{S.set.inter=Math.min(30,Math.max(0,Math.round(+e.target.value)||0));sinceInter=0;save();rSetup()};
+$('#lminus').onclick=()=>{S.set.layers=Math.max(1,S.set.layers-1);save();rSetup()};
+$('#lplus').onclick=()=>{S.set.layers=Math.min(BODY.length,S.set.layers+1);save();rSetup()};
+$('#fav').onclick=()=>{if(!S.cur.length)return;if(isImp(S.cur)){toast('Nothing to save during improvise.');return}const sig=JSON.stringify(S.cur.map(l=>[l.id,l.vars]));if(S.favs.some(f=>JSON.stringify(f.layers.map(l=>[l.id,l.vars]))===sig)){toast('Already in training.');return}
+ S.favs.push({id:uid(),layers:S.cur.map(l=>Object.assign({},l,{lock:false})),t:Date.now()});save();toast('Saved to training.')};
+$('#dis').onclick=()=>{if(!S.cur.length)return;if(isImp(S.cur)){toast('Change how often improvise comes up in the setup on the right.');return}const k=ckey(S.cur);if(!S.dislikes.some(d=>d.key===k))S.dislikes.push({key:k,layers:S.cur.map(l=>({id:l.id,cat:l.cat,name:l.name}))});save();toast('Got it, you won’t get this one again.');S.cur.forEach(l=>l.lock=false);randomize()};
+$('#nogo').onclick=()=>{if(isImp(S.cur)){toast('Nothing to check during improvise.');return}if(S.cur.length<2){toast('You need at least two layers for this.');return}
+ modal('<h3>Which two don’t work together?</h3><p class="note">A rule is added so the randomizer never puts them together again.</p><div class="list">'+S.cur.map((l,i)=>'<label class="sw"><input type="checkbox" value="'+i+'"> '+esc(l.name)+' <span class="note">'+esc(CAT[l.cat]?CAT[l.cat].name:'')+'</span></label>').join('')+'</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="ngOk">Add rule</button></div>',()=>{
+ $('#ngOk').onclick=()=>{const ch=[...document.querySelectorAll('#mbox input:checked')].map(x=>S.cur[+x.value]);if(ch.length!==2){toast('Pick exactly two.');return}
+  S.rules.push({id:uid(),a:{ids:[ch[0].id]},b:{ids:[ch[1].id]},why:'Added from practice',on:true,custom:true});save();closeModal();toast('Rule added.');S.cur.forEach(l=>l.lock=false);randomize()}})};
+
+/* ---------- timer ---------- */
+const T={run:false,end:0,len:0,left:null,next:null,iv:null,prog:null,ac:null,wl:null,link:false,hasSong:false,anchor:0,pausedSb:null,tapAnchor:null,seg:null,off:0,shift:0};
+const aud=()=>$('#aud');
+const bpmNow=()=>Math.max(40,S.set.bpm||100);
+const beatMs=()=>60000/bpmNow();
+const intervalMs=()=>S.set.mode==='counts'?Math.max(1,S.set.eights)*8*beatMs():Math.max(5,S.set.secs)*1000;
+const songOn=()=>T.link&&T.hasSong&&!aud().paused;
+/* beats since a "1": from the song when it is linked and playing, otherwise from the timer clock */
+function sbNow(){if(songOn())return(aud().currentTime-T.off)/(beatMs()/1000)-T.shift;if(T.run)return(performance.now()-T.anchor)/beatMs();return T.pausedSb??0}
+const bpmTxt=()=>(Math.round(bpmNow()*10)/10)+' BPM';
+function beep(f,d,v){if(!S.set.beep||!T.ac)return;try{const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(v,T.ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,T.ac.currentTime+d);o.connect(g).connect(T.ac.destination);o.start();o.stop(T.ac.currentTime+d)}catch(e){}}
+function nextCombo(){if(T.prog){T.prog.i=(T.prog.i+1)%T.prog.list.length;return clone(T.prog.list[T.prog.i])}return newCombo([])}
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const md=(a,n)=>((a%n)+n)%n;
+const FEMALE=/female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|hazel|serena|allison|ava|kate|melina|libby|sonia|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|ivy|catherine|paulina|monica|google uk english female|google us english/i;
+const MALE=/(^|[^e])male|daniel|alex\b|fred|nikos|stefanos|david|mark|george|james|tom\b|oliver|thomas|aaron|arthur|rishi|gordon/i;
+function voiceFor(lang){const vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[],l=vs.filter(v=>(v.lang||'').toLowerCase().startsWith(lang));return l.find(v=>FEMALE.test(v.name))||l.find(v=>!MALE.test(v.name))||l[0]||null}
+function say(names,prefix){if(!window.speechSynthesis||!names.length)return;try{speechSynthesis.cancel();
+ const parts=prefix?[prefix.trim()]:[];names.forEach(n=>parts.push(n));
+ parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.replace(/ \/ /g,' ')),gr=/[\u0370-\u03ff]/.test(p),v=voiceFor(gr?'el':'en');u.lang=gr?'el-GR':(v?v.lang:'en-GB');if(v)u.voice=v;u.rate=.95;speechSynthesis.speak(u)})}catch(e){}}
+const vis=list=>S.set.expr===false?(list||[]).filter(l=>!isEx(l)):(list||[]);
+function announce(list){if(S.set.voice&&list)say(vis(list).map(l=>l.name),'Next: ')}
+if(window.speechSynthesis)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+function change(){apply(T.next||nextCombo(),true);T.next=null;beep(880,.35,.35);if(T.prog)rTimer()}
+function tick(){const now=performance.now(),sb=sbNow(),warn=S.set.warn*1000;let left,len;
+ if(S.set.mode==='counts'){const per=Math.max(1,S.set.eights)*8,seg=Math.floor(sb/per);len=per*beatMs();left=((seg+1)*per-sb)*beatMs();
+  if(T.run){if(T.seg===null||seg<T.seg)T.seg=Math.max(0,seg);else if(seg>T.seg){T.seg=seg;change()}
+   if(!T.next&&left<=warn&&left<len-200){T.next=nextCombo();beep(660,.15,.2);announce(T.next)}}}
+ else{len=T.run?T.len:intervalMs();left=T.run?T.end-now:(T.left??len);
+  if(T.run){if(!T.next&&left<=warn){T.next=nextCombo();beep(660,.15,.2);announce(T.next)}
+   if(left<=0){change();T.len=intervalMs();T.end=now+T.len;len=T.len;left=T.len}}}
+ const pct=Math.min(100,Math.max(0,100*(1-left/len)));
+ $('#time').textContent=$('#sTime').textContent=fmt(left);$('#pbar').style.width=pct+'%';
+ const live=T.run||songOn(),c=md(Math.floor(sb),8)+1,E=Math.max(1,S.set.eights);
+ let beat=live?'Count '+c+' · ':'';if(S.set.mode==='counts')beat+='Set '+(md(Math.floor(sb/8),E)+1)+' of '+E+' · ';beat+=bpmTxt();
+ $('#beat').textContent=$('#sBeat').textContent=beat;
+ const nx=T.next?'Next: '+vis(T.next).map(l=>l.name).join(' + '):'';$('#next').textContent=$('#sNext').textContent=nx}
+function rTimer(){const p=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start timer');$('#go').textContent=p;$('#sGo').textContent=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start');
+ const showPlay=T.hasSong&&!T.run;$('#playGo').hidden=!showPlay;$('#sPlay').hidden=!showPlay;
+ $('#linkNote').textContent=T.link&&T.hasSong?'Timer and song move together. Pausing one pauses the other.':'';
+ $('#progBox').innerHTML=T.prog?'<div class="prog"><span>'+esc(T.prog.name)+' · '+(T.prog.i+1)+' of '+T.prog.list.length+'</span><button class="btn sm" id="progX">Stop program</button></div>':'';
+ $('#sProg').textContent=T.prog?T.prog.name+' · '+(T.prog.i+1)+' of '+T.prog.list.length:'';
+ const x=$('#progX');if(x)x.onclick=()=>{T.prog=null;T.next=null;rTimer()};tick()}
+async function startTimer(){if(T.run)return;
+ try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume&&T.ac.resume()}catch(e){}
+ if(!S.cur.length)randomize();
+ const now=performance.now();
+ if(T.tapAnchor!==null){T.anchor=T.tapAnchor;T.tapAnchor=null}else T.anchor=now-(T.pausedSb??0)*beatMs();
+ T.len=intervalMs();T.end=now+(T.left??T.len);T.left=null;T.pausedSb=null;T.seg=null;T.run=true;
+ if(T.link&&T.hasSong&&aud().paused){try{await aud().play()}catch(e){toast('The song couldn’t start. Press play on the player.')}}
+ clearInterval(T.iv);T.iv=setInterval(tick,50);rTimer();
+ try{if(navigator.wakeLock&&!T.wl)T.wl=await navigator.wakeLock.request('screen')}catch(e){}}
+function pauseTimer(){if(!T.run)return;try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}T.pausedSb=sbNow();if(S.set.mode==='sec')T.left=T.end-performance.now();T.run=false;clearInterval(T.iv);
+ try{T.wl&&T.wl.release()}catch(e){}T.wl=null;if(T.link&&T.hasSong&&!aud().paused)aud().pause();rTimer()}
+const startStop=()=>T.run?pauseTimer():startTimer();
+$('#go').onclick=()=>{if(!T.run&&T.pausedSb===null)T.link=T.hasSong&&!aud().paused;startStop()};$('#sGo').onclick=$('#go').onclick;
+function playGo(){if(!T.hasSong)return;T.link=true;T.pausedSb=null;T.left=null;startTimer()}
+$('#playGo').onclick=playGo;$('#sPlay').onclick=playGo;
+function skip(){apply(T.next||nextCombo(),true);T.next=null;if(S.set.mode==='sec'){T.len=intervalMs();T.end=performance.now()+T.len;T.left=null}rTimer()}
+$('#skip').onclick=skip;$('#sSkip').onclick=skip;
+$('#treset').onclick=()=>{T.left=null;T.next=null;T.pausedSb=null;T.seg=null;T.anchor=performance.now();if(T.run){T.len=intervalMs();T.end=performance.now()+T.len}if(T.link&&T.hasSong){aud().currentTime=0}rTimer()};
+/* "1" button: the nearest beat becomes count 1 */
+function markOne(){const sb=sbNow(),k=Math.round(sb);
+ if(songOn()){T.off=aud().currentTime;T.shift=0}else if(T.run)T.anchor=performance.now();else{toast('Start the timer or the song first, then press it on the 1.');return}
+ const per=Math.max(1,S.set.eights)*8;T.seg=Math.max(0,Math.floor(sbNow()/per));tick();toast('Got it, this is count 1.')}
+$('#one').onclick=markOne;$('#sOne').onclick=markOne;
+$('#tmode').onchange=e=>{S.set.mode=e.target.value;T.left=null;T.seg=null;save();rSetup();tick()};
+$('#tval').onchange=e=>{const v=Math.round(+e.target.value)||0;if(S.set.mode==='sec')S.set.secs=Math.min(600,Math.max(5,v));else S.set.eights=Math.min(32,Math.max(1,v));T.left=null;T.seg=null;save();rSetup();tick()};
+$('#twarn').onchange=e=>{S.set.warn=Math.min(30,Math.max(0,Math.round(+e.target.value)||0));save();rSetup()};
+function runProgram(name,list){if(!list.length){toast('Nothing to run yet.');return}T.prog={name,list:clone(list),i:0};T.next=null;apply(clone(list[0]),true);T.left=null;T.seg=null;location.hash='practice';if(!T.run)startTimer();else{T.len=intervalMs();T.end=performance.now()+T.len;rTimer()}}
+function fitStage(){const st=$('#stage'),c=$('#sCombo');if(st.hidden||!st.classList.contains('focus'))return;c.classList.toggle('two',c.querySelectorAll('.row').length>5&&window.innerWidth>=700);let f=Math.min(130,Math.max(30,window.innerWidth/(c.classList.contains('two')?13:7)));c.style.setProperty('--fs',f+'px');
+ for(let i=0;i<40&&f>16&&(st.scrollHeight>st.clientHeight+1||[...c.querySelectorAll('.mv')].some(m=>m.scrollWidth>m.clientWidth+1));i++){f*=.93;c.style.setProperty('--fs',f+'px')}}
+window.addEventListener('resize',fitStage);
+function openStage(focus){const st=$('#stage');st.classList.toggle('focus',!!focus);$('#sExit').textContent=focus?'Exit full screen':'Exit stage view';st.hidden=false;rCombo();rTimer();setTimeout(fitStage,350);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
+$('#fsCombo').onclick=()=>openStage(true);
+$('#stageBtn').onclick=()=>openStage(false);
+$('#sExit').onclick=()=>{$('#stage').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+
+/* ---------- music ---------- */
+let taps=[];
+function setBpm(v,keepPhase){const old=beatMs(),sb=sbNow();S.set.bpm=Math.min(220,Math.max(40,Math.round(v*10)/10));save();$('#bpm').value=S.set.bpm;
+ if(T.run&&!songOn())T.anchor=performance.now()-sb*beatMs();if(!T.run&&S.set.mode==='sec')T.left=null;tick()}
+let tapN=0;
+$('#tap').onclick=()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000){taps=[];tapN=0}taps.push(n);tapN++;taps=taps.slice(-8);
+ if(tapN<3){$('#tapHint').textContent='Keep tapping…';return}
+ const nb=60000/((taps[taps.length-1]-taps[0])/(taps.length-1)),keep=songOn()&&Math.abs(nb-bpmNow())/bpmNow()<.04;
+ if(!keep)setBpm(Math.round(nb));
+ const bm=beatMs();let o=0;taps.forEach((t,i)=>{o+=t-(tapN-taps.length+i)*bm});o/=taps.length;
+ if(songOn()){T.off=aud().currentTime-(n-o)/1000;T.shift=0}else if(T.run)T.anchor=o;else T.tapAnchor=o;
+ if(T.run)T.seg=Math.max(0,Math.floor(sbNow()/(Math.max(1,S.set.eights)*8)));
+ $('#tapHint').textContent=keep?'Count lined up with your taps. Tempo stays '+bpmTxt()+' from the song.':'Tempo '+bpmTxt()+'. Your first tap is count 1.';tick()};
+$('#bpm').onchange=e=>{const v=parseFloat(String(e.target.value).trim().replace(',','.'));if(!(v>=40&&v<=220)){toast('Tempo must be between 40 and 220 BPM.');e.target.value=S.set.bpm;return}setBpm(v)};
+function setSpot(){const u=S.set.spotify||'';$('#spotA').href=/^https:\/\/(open\.spotify\.com|spotify\.link)\//.test(u)?u:'https://open.spotify.com';
+ const m=u.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|episode|show)\/([A-Za-z0-9]+)/),f=$('#spotF'),src=m?'https://open.spotify.com/embed/'+m[1]+'/'+m[2]:'';
+ if(!src){f.hidden=true;f.removeAttribute('src')}else if(f.getAttribute('src')!==src){f.src=src;f.hidden=false}}
+$('#spot').onchange=e=>{S.set.spotify=e.target.value.trim();save();setSpot()};
+function tempoFrom(o,fr){const n=o.length;if(n<fr*5)return null;o=Float32Array.from(o);
+ const w=Math.round(fr*.25),cs=new Float64Array(n+1);for(let f=0;f<n;f++)cs[f+1]=cs[f]+o[f];
+ const od=new Float32Array(n);for(let f=0;f<n;f++){const lo=Math.max(0,f-w),hi=Math.min(n,f+w+1);od[f]=Math.max(0,o[f]-(cs[hi]-cs[lo])/(hi-lo))}o=od;
+ const minL=Math.floor(60*fr/210),maxL=Math.ceil(60*fr/50),r=new Float64Array(maxL*2+2);
+ for(let l=minL;l<=Math.min(maxL*2+1,n-1);l++){let s=0;for(let f=0;f+l<n;f++)s+=o[f]*o[f+l];r[l]=s/(n-l)}
+ let best=0,bl=0;
+ for(let l=minL;l<=maxL;l++){const bpm=60*fr/l,pref=Math.exp(-.5*(Math.log2(bpm/110)/.9)**2);
+  const sc=(r[l]+.5*(r[2*l]||0)+.25*(r[Math.round(l/2)]||0))*pref;if(sc>best){best=sc;bl=l}}
+ if(!bl)return null;
+ const comb=bpm=>{const p=60*fr/bpm;let top=0,tp=0;for(let ph=0;ph<p;ph+=.5){let s=0;for(let t=ph;t<n;t+=p)s+=o[Math.round(t)]||0;if(s>top){top=s;tp=ph}}return[top/(n/p),tp]};
+ let bpm=60*fr/bl;while(bpm<80)bpm*=2;while(bpm>165)bpm/=2;
+ let bb=bpm,bs=-1,bp=0;for(let b=bpm-3;b<=bpm+3;b+=.05){const[s,ph]=comb(b);if(s>bs){bs=s;bb=b;bp=ph}}
+ return{bpm:Math.round(bb*10)/10,phase:bp}}
+function detectBpm(x,sr){
+ const hop=Math.max(1,Math.round(sr/200)),win=hop*2,n=Math.floor((x.length-win)/hop),fr=sr/hop;
+ if(n<fr*6)return null;
+ const a=Math.exp(-2*Math.PI*180/sr);let lp=0;const low=new Float32Array(x.length);
+ for(let i=0;i<x.length;i++){lp=(1-a)*x[i]+a*lp;low[i]=lp}
+ const L1=new Float32Array(n),L2=new Float32Array(n);
+ for(let f=0;f<n;f++){let e1=0,e2=0;const s=f*hop;for(let i=s;i<s+win;i++){e1+=x[i]*x[i];e2+=low[i]*low[i]}L1[f]=Math.log(1+1000*e1/win);L2[f]=Math.log(1+1000*e2/win)}
+ const o=new Float32Array(n);
+ for(let f=1;f<n;f++)o[f]=Math.max(0,L1[f]-L1[f-1])+1.5*Math.max(0,L2[f]-L2[f-1]);
+ const r=tempoFrom(o,fr);return r?{bpm:r.bpm,phase:(r.phase*hop+hop)/sr}:null}
+/* ---------- live listening (microphone) ---------- */
+const LS={on:false};
+function listenUi(msg){$('#listen').textContent=LS.on?'Stop listening':'Listen';$('#listen').classList.toggle('pri',LS.on);if(msg)$('#tapHint').textContent=msg}
+async function listenStart(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('This browser can’t use the microphone here. Open The Loom from its web link.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+ catch(e){toast('The Loom needs the microphone to listen. Allow it for this site and try again.');return}
+ const AC=window.AudioContext||window.webkitAudioContext,ctx=new AC();try{await ctx.resume()}catch(e){}
+ const sr=ctx.sampleRate,hop=Math.round(sr/200),a=Math.exp(-2*Math.PI*180/sr);
+ Object.assign(LS,{on:true,ctx,stream,fr:sr/hop,o:[],t:[],lp:0,p1:0,p2:0,e1:0,e2:0,k:0,bpm:null,pend:null,pendN:0});
+ if(T.link){T.link=false}
+ const src=ctx.createMediaStreamSource(stream),node=ctx.createScriptProcessor(2048,1,1),g=ctx.createGain();g.gain.value=0;
+ node.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),now=performance.now(),N=x.length;
+  for(let i=0;i<N;i++){const v=x[i];LS.lp=(1-a)*v+a*LS.lp;LS.e1+=v*v;LS.e2+=LS.lp*LS.lp;
+   if(++LS.k>=hop){const L1=Math.log(1+1000*LS.e1/hop),L2=Math.log(1+1000*LS.e2/hop);LS.o.push(Math.max(0,L1-LS.p1)+1.5*Math.max(0,L2-LS.p2));LS.t.push(now-(N-i)/sr*1000);LS.p1=L1;LS.p2=L2;LS.e1=LS.e2=0;LS.k=0}}
+  const max=Math.round(LS.fr*12);if(LS.o.length>max){LS.o.splice(0,LS.o.length-max);LS.t.splice(0,LS.t.length-max)}};
+ src.connect(node);node.connect(g);g.connect(ctx.destination);LS.src=src;LS.node=node;
+ LS.iv=setInterval(listenTick,1000);listenUi('Listening… play the music. It takes about 8 seconds to find the beat.')}
+function listenStop(){if(!LS.on)return;clearInterval(LS.iv);try{LS.node.disconnect();LS.src.disconnect()}catch(e){}try{LS.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{LS.ctx.close()}catch(e){}
+ LS.on=false;listenUi(LS.bpm?'Stopped listening. Tempo stays '+bpmTxt()+'.':'Stopped listening.')}
+function listenTick(){const fr=LS.fr,need=Math.round(fr*8);if(LS.o.length<need){listenUi('Listening… finding the beat.');return}
+ const len=Math.min(LS.o.length,Math.round(fr*10)),o=LS.o.slice(-len),t=LS.t.slice(-len);
+ let m=0;for(const v of o)m+=v;if(m/o.length<.002){listenUi('Listening… no steady beat yet. Turn the music up or move closer.');return}
+ const r=tempoFrom(o,fr);if(!r)return;let b=r.bpm,usePhase=true;
+ if(LS.bpm){let best=b,bd=1e9;[[b,1],[b*2,1],[b/2,0],[b*1.5,0],[b/1.5,0]].forEach(([c,ph])=>{const d=Math.abs(Math.log(c/LS.bpm));if(d<bd){bd=d;best=c;usePhase=!!ph}});
+  if(bd<Math.log(1.06)){b=best;LS.pendN=0}
+  else{if(LS.pend&&Math.abs(Math.log(b/LS.pend))<Math.log(1.04))LS.pendN++;else{LS.pend=b;LS.pendN=1}usePhase=false;
+   if(LS.pendN<3){listenUi('Listening · '+Math.round(LS.bpm)+' BPM');return}LS.pendN=0;LS.bpm=null;usePhase=true}}
+ LS.bpm=LS.bpm&&Math.abs(b-LS.bpm)<2?LS.bpm*.6+b*.4:b;
+ if(Math.abs(LS.bpm-bpmNow())>=.3)setBpm(LS.bpm);
+ if(usePhase){const bm=beatMs();let B=t[0]+r.phase*(1000/fr);B+=Math.floor((t[t.length-1]-B)/bm)*bm;
+  if(T.run&&!songOn()){const k=Math.round((B-T.anchor)/bm),na=B-k*bm;if(Math.abs(na-T.anchor)>20)T.anchor=na}else if(!T.run)T.tapAnchor=B}
+ listenUi('Listening · '+Math.round(LS.bpm)+' BPM. If the count is off, press This is the 1 on a 1.')}
+$('#listen').onclick=()=>LS.on?listenStop():listenStart();
+window.addEventListener('pagehide',listenStop);
+const bpmMsg=t=>{$('#bpmBox').hidden=false;$('#bpmMsg').textContent=t};
+async function analyse(f){bpmMsg('Finding the tempo…');$('#bpmFix').hidden=true;
+ try{const buf=await f.arrayBuffer();const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)throw 0;
+  const ctx=new OAC(1,44100,44100);const ab=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(buf,res,rej);if(p&&p.then)p.then(res,rej)});
+  const sr=ab.sampleRate,start=Math.floor(Math.min(30,ab.duration*.25)*sr),len=Math.min(ab.length-start,40*sr);
+  const x=new Float32Array(len),ch=ab.numberOfChannels;for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let i=0;i<len;i++)x[i]+=d[start+i]/ch}
+  await new Promise(r=>setTimeout(r,30));const res=detectBpm(x,sr);
+  if(!res){bpmMsg('Couldn’t find a steady beat in this song. Use tap tempo instead.');return}
+  setBpm(res.bpm);const bs=beatMs()/1000;T.off=md(start/sr+res.phase,bs);if(T.off>bs/2)T.off-=bs;T.shift=0;
+  bpmMsg('This song is about '+Math.round(res.bpm)+' BPM, tempo set. If it feels twice as fast or slow, fix it here. If the count is off, press "This is the 1" on a 1.');$('#bpmFix').hidden=false}
+ catch(e){bpmMsg('This file couldn’t be read for its tempo. Use tap tempo instead.')}}
+$('#lx2').onclick=()=>{setBpm(S.set.bpm*2);if(LS.on)LS.bpm=S.set.bpm;$('#tapHint').textContent='Tempo set to '+bpmTxt()+'.'};
+$('#lh').onclick=()=>{setBpm(S.set.bpm/2);if(LS.on)LS.bpm=S.set.bpm;$('#tapHint').textContent='Tempo set to '+bpmTxt()+'.'};
+$('#bpmX2').onclick=()=>{setBpm(S.set.bpm*2);T.shift*=2;bpmMsg('Tempo set to '+bpmTxt()+'.')};
+$('#bpmH').onclick=()=>{setBpm(S.set.bpm/2);T.shift=Math.round(T.shift/2);bpmMsg('Tempo set to '+bpmTxt()+'.')};
+$('#afile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(T.run&&T.link)pauseTimer();const a=aud();a.src=URL.createObjectURL(f);a.hidden=false;T.hasSong=true;T.link=false;T.off=0;T.shift=0;rTimer();analyse(f)};
+aud().addEventListener('play',()=>{if(!T.hasSong)return;T.link=true;if(!T.run)startTimer();else{T.seg=null;T.next=null;rTimer()}});
+aud().addEventListener('pause',()=>{if(T.link&&T.run)pauseTimer()});
+aud().addEventListener('seeked',()=>{T.seg=null;T.next=null;tick()});
+
+/* ---------- library ---------- */
+$('#lcat').innerHTML='<option value="">All categories</option>'+CATS.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
+$('#lq').oninput=rLib;$('#lcat').onchange=rLib;
+const KINDS={move:'Arm move',wrist:'Wrist (done in a position)',pos:'Position',path:'Pathway'};
+function rLib(){const q=$('#lq').value.trim().toLowerCase(),fc=$('#lcat').value;
+ $('#libList').innerHTML=CATS.filter(c=>!fc||c.id===fc).map(c=>{const ms=S.lib.filter(m=>m.cat===c.id&&(!q||m.name.toLowerCase().includes(q)));if(!ms.length)return'';
+  return'<div class="ghead" style="--c:'+c.c+'"><i></i>'+c.name+' <span class="note">'+ms.length+'</span></div><div class="list">'+ms.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+(m.solo?' <span class="pill">solo</span>':'')+(m.inter?' <span class="pill">interlude</span>':'')+'</div><div class="m">'+[cLabel(m.c),levelName(m.d),m.kind?KINDS[m.kind]:'',m.note].filter(Boolean).map(esc).join(' · ')+'</div>'+((m.v||[]).length?'<div class="pills">'+m.v.map(g=>'<span class="pill" style="--c:'+c.c+'">'+esc(g.join(' / '))+'</span>').join('')+'</div>':'')+'</div><div class="b"><button class="btn sm" data-edit="'+esc(m.id)+'">Edit</button></div></div>').join('')+'</div>'}).join('')||'<p class="empty">No moves match.</p>'}
+$('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editMove(b.dataset.edit)});
+$('#addMove').onclick=()=>editMove(null);
+function editMove(id){const m=id?mv(id):{id:'',cat:$('#lcat').value||'head',name:'',c:4,d:1,v:[]};if(!m)return;
+ modal('<h3>'+(id?'Edit move':'New move')+'</h3><div class="list"><label class="f">Name<input id="fN" maxlength="60" value="'+esc(m.name)+'"></label>'+
+ '<label class="f">Category<select id="fC">'+CATS.map(c=>'<option value="'+c.id+'"'+(c.id===m.cat?' selected':'')+'>'+c.name+'</option>').join('')+'</select></label>'+
+ '<div class="grid2" style="margin:0"><label class="f">Counts<select id="fK">'+[...new Set([0,...COUNTS,+m.c||0])].sort((a,b)=>a-b).map(v=>'<option value="'+v+'"'+(v===(+m.c||0)?' selected':'')+'>'+(v?cLabel(v):'No counts')+'</option>').join('')+'</select></label><label class="f">Level<select id="fD">'+[1,2,3].map(n=>'<option value="'+n+'"'+(n===m.d?' selected':'')+'>'+levelName(n)+'</option>').join('')+'</select></label></div>'+
+ '<label class="f" id="fKindL">Arm type<select id="fT">'+Object.entries(KINDS).map(([k,n])=>'<option value="'+k+'"'+(k===(m.kind||'move')?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
+ '<label class="f">Variations: one group per line, options split with /<textarea id="fV" placeholder="Right / Left&#10;Forward / Backward">'+esc((m.v||[]).map(g=>g.join(' / ')).join('\n'))+'</textarea></label>'+
+ '<label class="f">Note<input id="fO" maxlength="80" value="'+esc(m.note||'')+'"></label>'+
+ '<label class="sw"><input type="checkbox" id="fS"'+(m.solo?' checked':'')+'> Solo move (nothing else layered with it)</label>'+
+ '<label class="sw"><input type="checkbox" id="fI"'+(m.inter?' checked':'')+'> Interlude move (comes up on its own every few combos)</label></div>'+
+ '<div class="acts">'+(id?'<button class="btn bad" id="fDel">Delete</button>':'')+'<button class="btn" data-close>Cancel</button><button class="btn pri" id="fOk">Save</button></div>',()=>{
+ const kind=()=>{$('#fKindL').hidden=$('#fC').value!=='arms'};kind();$('#fC').onchange=kind;
+ $('#fOk').onclick=()=>{const name=$('#fN').value.trim();if(!name){toast('Give the move a name.');return}
+  const o={id:id||'u_'+uid(),cat:$('#fC').value,name,c:Math.max(0,+$('#fK').value||0),d:+$('#fD').value,
+   v:$('#fV').value.split('\n').map(l=>l.split('/').map(s=>s.trim()).filter(Boolean)).filter(g=>g.length),note:$('#fO').value.trim(),solo:$('#fS').checked,inter:$('#fI').checked};
+  if(o.cat==='arms')o.kind=$('#fT').value;
+  if(id)S.lib[S.lib.findIndex(x=>x.id===id)]=o;else S.lib.push(o);save();closeModal();rLib();toast('Saved.')};
+ const d=$('#fDel');if(d)d.onclick=()=>{S.lib=S.lib.filter(x=>x.id!==id);save();closeModal();rLib();toast('Move deleted.')}})}
+
+/* ---------- saved ---------- */
+function comboCard(list,btns){list=vis(list);return'<div class="item"><div><div class="t">'+list.map(l=>esc(l.name)).join(' + ')+'</div><div class="pills">'+list.map(l=>'<span class="pill" style="--c:'+(CAT[l.cat]?CAT[l.cat].c:'#999')+'">'+esc(CAT[l.cat]?CAT[l.cat].name:l.cat)+(l.vars&&l.vars.length?': '+esc(l.vars.join(', ')):'')+'</span>').join('')+'</div>'+(list[0]&&list[0].d?'<div class="m" style="margin-top:4px">'+diffLabel(list)+'</div>':'')+'</div><div class="b">'+btns+'</div></div>'}
+function rSaved(){$('#favList').innerHTML=S.favs.length?S.favs.map(f=>comboCard(f.layers,'<button class="btn sm" data-play="'+f.id+'">Practise</button><button class="btn sm bad" data-unfav="'+f.id+'">Remove</button>')).join(''):'<p class="note">Nothing yet. Press "Save to training" on a combo you like.</p>';
+ $('#disList').innerHTML=S.dislikes.length?S.dislikes.map((d,i)=>comboCard(d.layers,'<button class="btn sm" data-undis="'+i+'">Allow again</button>')).join(''):'<p class="note">Nothing here.</p>'}
+$('#saved').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.play){const f=S.favs.find(x=>x.id===b.dataset.play);if(f){T.prog=null;apply(clone(f.layers));location.hash='practice'}}
+ if(b.dataset.unfav){S.favs=S.favs.filter(x=>x.id!==b.dataset.unfav);save();rSaved()}
+ if(b.dataset.undis){S.dislikes.splice(+b.dataset.undis,1);save();rSaved()}});
+$('#runFav').onclick=()=>runProgram('Training',S.favs.map(f=>f.layers));
+
+/* ---------- rules ---------- */
+function ruleOpts(){return'<optgroup label="Whole category">'+CATS.map(c=>'<option value="c:'+c.id+'">Any '+c.name+' move</option>').join('')+'</optgroup>'+CATS.map(c=>'<optgroup label="'+c.name+'">'+S.lib.filter(m=>m.cat===c.id).map(m=>'<option value="m:'+esc(m.id)+'">'+esc(m.name)+'</option>').join('')+'</optgroup>').join('')}
+function rRules(){$('#ra').innerHTML=ruleOpts();$('#rb').innerHTML=ruleOpts();
+ const solos=S.lib.filter(m=>m.solo);$('#soloList').innerHTML=solos.length?solos.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+'</div><div class="m">'+esc(CAT[m.cat]?CAT[m.cat].name:'')+'. Comes up in interludes, or when Layers is 1.</div></div><div class="b"><button class="btn sm" data-unsolo="'+esc(m.id)+'">Not solo</button></div></div>').join(''):'<p class="note">None. Mark a move as solo in the Library.</p>';
+ const ints=S.lib.filter(m=>m.inter&&!m.solo);$('#interList').innerHTML=ints.length?ints.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+'</div><div class="m">'+esc(CAT[m.cat]?CAT[m.cat].name:'')+'</div></div><div class="b"><button class="btn sm" data-uninter="'+esc(m.id)+'">Remove</button></div></div>').join(''):'<p class="note">None. Mark moves as interlude moves in the Library.</p>';
+ $('#ruleList').innerHTML=S.rules.map((r,i)=>'<div class="item"><div><label class="sw"><input type="checkbox" data-ron="'+i+'"'+(r.on?' checked':'')+'><span class="t">'+esc(sel2txt(r.a))+' ✕ '+esc(sel2txt(r.b))+'</span></label><div class="m" style="margin-left:32px">'+esc(r.why||'')+'</div></div><div class="b"><button class="btn sm bad" data-rdel="'+i+'">Delete</button></div></div>').join('')}
+$('#rules').addEventListener('change',e=>{const c=e.target.closest('[data-ron]');if(c){S.rules[+c.dataset.ron].on=c.checked;save()}});
+$('#rules').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.rdel){S.rules.splice(+b.dataset.rdel,1);save();rRules()}
+ if(b.dataset.uninter){const m=mv(b.dataset.uninter);if(m){m.inter=false;save();rRules()}}
+ if(b.dataset.unsolo){const m=mv(b.dataset.unsolo);if(m){m.solo=false;save();rRules()}}});
+const toSel=v=>v.startsWith('c:')?{cats:[v.slice(2)]}:{ids:[v.slice(2)]};
+$('#addRule').onclick=()=>{const a=$('#ra').value,b=$('#rb').value;if(a===b){toast('Pick two different things.');return}S.rules.unshift({id:uid(),a:toSel(a),b:toSel(b),why:'Your rule',on:true,custom:true});save();rRules();toast('Rule added.')};
+
+/* ---------- challenges ---------- */
+const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const enc=o=>'LOOM1:'+b64(o),encMoves=o=>'LOOMMOVES1:'+b64(o);
+function unb64(t){return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s+/g,'')),c=>c.charCodeAt(0))))}
+function dec(s){s=String(s||'').trim();if(!s.startsWith('LOOM1:'))throw 0;return unb64(s.slice(6))}
+function decAny(s){s=String(s||'').trim();if(s.startsWith('LOOM1:'))return{kind:'chal',data:unb64(s.slice(6))};if(s.startsWith('LOOMMOVES1:'))return{kind:'moves',data:unb64(s.slice(11))};throw 0}
+const DEF_IDS=new Set(DEF_LIB.map(m=>m.id));
+function cleanMove(m){if(!m||typeof m!=='object'||!CAT[m.cat]||!str(m.name,60).trim())return null;
+ const o={id:str(m.id,40)||'u_'+uid(),cat:m.cat,name:str(m.name,60).trim(),c:Math.max(0,Math.min(64,+m.c||0)),d:[1,2,3].includes(+m.d)?+m.d:1,
+  v:Array.isArray(m.v)?m.v.slice(0,6).filter(Array.isArray).map(g=>g.slice(0,10).map(x=>str(x,40)).filter(Boolean)).filter(g=>g.length):[],
+  note:str(m.note,80),solo:!!m.solo,inter:!!m.inter};
+ if(m.cat==='arms')o.kind=KINDS[m.kind]?m.kind:'move';return o}
+function defsFor(combos){const seen=new Set(),out=[];combos.forEach(l=>l.forEach(L=>{if(DEF_IDS.has(L.id)||seen.has(L.id)||L.cat==='expression'&&DEF_IDS.has(L.id))return;seen.add(L.id);
+ const m=mv(L.id);out.push(m?clone(m):{id:L.id,cat:L.cat,name:L.name,c:L.c,d:L.d,v:[],note:''})}));return out}
+const missingMoves=ms=>(ms||[]).filter(m=>!mv(m.id)&&!S.lib.some(x=>x.cat===m.cat&&x.name.toLowerCase()===m.name.toLowerCase()));
+function offerMoves(ms,from){const miss=missingMoves(ms);if(!miss.length)return false;
+ modal('<h3>'+(miss.length===1?'A move you don’t have':miss.length+' moves you don’t have')+'</h3><p class="note">'+esc(from)+'</p><div class="list">'+miss.map((m,i)=>'<label class="sw" style="align-items:start"><input type="checkbox" value="'+i+'" checked><span><b>'+esc(m.name)+'</b> <span class="note">'+esc([CAT[m.cat].name,cLabel(m.c),levelName(m.d)].filter(Boolean).join(' · '))+'</span>'+(m.v.length?'<br><span class="note">'+esc(m.v.map(g=>g.join(' / ')).join('; '))+'</span>':'')+(m.note?'<br><span class="note">'+esc(m.note)+'</span>':'')+'</span></label>').join('')+'</div><div class="acts"><button class="btn" data-close>Not now</button><button class="btn pri" id="mvAdd">Add to my library</button></div>',()=>{
+  $('#mvAdd').onclick=()=>{const pick=[...document.querySelectorAll('#mbox input:checked')].map(x=>miss[+x.value]);if(!pick.length){closeModal();return}
+   pick.forEach(m=>S.lib.push(clone(m)));save();closeModal();toast(pick.length===1?'Move added to your library.':pick.length+' moves added to your library.');if(!$('#library').hidden)rLib();if(!$('#challenges').hidden)rChal()}});return true}
+$('#shareMoves').onclick=()=>{const own=S.lib.filter(m=>!DEF_IDS.has(m.id));
+ if(!own.length){toast('You haven’t added any moves of your own yet. Use Add move first.');return}
+ modal('<h3>Share your moves</h3><p class="note">Pick the moves to share. You get a code to send; the others paste it in Add moves from a code.</p><div class="list">'+own.map((m,i)=>'<label class="sw"><input type="checkbox" value="'+i+'" checked> '+esc(m.name)+' <span class="note">'+esc(CAT[m.cat]?CAT[m.cat].name:'')+'</span></label>').join('')+'</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="mvCopy">Copy code</button></div>',()=>{
+  $('#mvCopy').onclick=()=>{const pick=[...document.querySelectorAll('#mbox input:checked')].map(x=>cleanMove(own[+x.value])).filter(Boolean);if(!pick.length){toast('Pick at least one move.');return}
+   closeModal();copyText(encMoves({by:byName(),moves:pick}),'Code')}})};
+function importMoveCode(code){let r;try{r=decAny(code)}catch(e){toast('That code doesn’t look right.');return false}
+ const ms=(r.kind==='moves'?r.data.moves:r.data.moves);const clean=(Array.isArray(ms)?ms.slice(0,40):[]).map(cleanMove).filter(Boolean);
+ const by=str(r.data.by,40);if(!offerMoves(clean,(by?'From '+by+'. ':'')+'Add them and the randomizer can use them too.'))toast(clean.length?'You already have all these moves.':'There are no moves in this code.');return true}
+$('#getMoves').onclick=()=>modal('<h3>Add moves from a code</h3><label class="f">Paste the code<textarea id="mvCode"></textarea></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="mvGo">Continue</button></div>',()=>{$('#mvGo').onclick=()=>{const v=$('#mvCode').value;closeModal();importMoveCode(v)}});
+const str=(v,n)=>String(v??'').slice(0,n);
+function cleanLayer(l){return{id:str(l.id,40),cat:CAT[l.cat]?l.cat:'steps',name:str(l.name,60),vars:Array.isArray(l.vars)?l.vars.slice(0,4).map(v=>str(v,80)):[],c:Math.max(0,Math.min(64,+l.c||0)),d:[1,2,3].includes(+l.d)?+l.d:1,solo:!!l.solo}}
+function cleanChal(c){if(!c||!Array.isArray(c.combos))throw 0;return{id:uid(),title:str(c.title,80)||'Challenge',note:str(c.note,400),by:str(c.by,40),team:str(c.team,40),combos:c.combos.slice(0,30).filter(Array.isArray).map(l=>l.slice(0,10).map(cleanLayer)).filter(l=>l.length),moves:(Array.isArray(c.moves)?c.moves.slice(0,40):[]).map(cleanMove).filter(Boolean)}}
+function rChal(){const opts=[];if(S.cur.length&&!isImp(S.cur))opts.push(['cur','Current combo: '+S.cur.map(l=>l.name).join(' + ')]);S.favs.forEach(f=>opts.push([f.id,f.layers.map(l=>l.name).join(' + ')]));
+ $('#chPick').innerHTML=opts.length?opts.map(([v,t])=>'<label class="sw"><input type="checkbox" value="'+esc(v)+'"> '+esc(t)+'</label>').join(''):'<p class="note">Save some combos to training first.</p>';
+ $('#chMine').innerHTML=S.chals.length?S.chals.map(c=>chalCard(c,'<button class="btn sm" data-crun="'+c.id+'">Run</button><button class="btn sm" data-ccopy="'+c.id+'">Copy code</button>'+(DB?'<button class="btn sm" data-cpost="'+c.id+'">'+(c.posted?'Take off board':'Post to board')+'</button>':'')+(missingMoves(c.moves).length?'<button class="btn sm" data-cmoves="'+c.id+'">Add moves ('+missingMoves(c.moves).length+')</button>':'')+'<button class="btn sm bad" data-cdel="'+c.id+'">Delete</button>')).join(''):'<p class="note">No challenges yet.</p>';
+ rBoard()}
+function chalCard(c,btns){return'<div class="item"><div><div class="t">'+esc(c.title)+'</div><div class="m">'+esc([c.by,c.team].filter(Boolean).join(' · '))+(c.by||c.team?' · ':'')+c.combos.length+' combo'+(c.combos.length===1?'':'s')+'</div>'+(c.note?'<p style="margin:6px 0 0">'+esc(c.note)+'</p>':'')+'</div><div class="b">'+btns+'</div></div>'}
+$('#chMake').onclick=()=>{const picked=[...document.querySelectorAll('#chPick input:checked')].map(x=>x.value==='cur'?S.cur:(S.favs.find(f=>f.id===x.value)||{}).layers).filter(Boolean);
+ if(!picked.length){toast('Pick at least one combo.');return}
+ S.chals.unshift({id:uid(),title:$('#chT').value.trim()||'Challenge',note:$('#chN').value.trim(),by:byName(),team:teamName(),combos:clone(picked).map(l=>l.map(cleanLayer))});$('#chT').value='';$('#chN').value='';save();rChal();toast('Challenge created.')};
+$('#chImp').onclick=()=>{const v=$('#chCode').value;if(String(v).trim().startsWith('LOOMMOVES1:')){$('#chCode').value='';importMoveCode(v);return}
+ try{const c=cleanChal(dec(v));S.chals.unshift(c);$('#chCode').value='';save();rChal();if(!offerMoves(c.moves,'The challenge '+c.title+' uses moves that are not in your library. Add them?'))toast('Challenge added.')}catch(e){toast('That code doesn’t look right.')}};
+async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast(label+' copied.')}catch(e){modal('<h3>Copy this</h3><textarea id="cpT" readonly style="min-height:160px"></textarea><div class="acts"><button class="btn pri" data-close>Done</button></div>',()=>{const a=$('#cpT');a.value=t;a.focus();a.select()})}}
+$('#challenges').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=S.chals.find(x=>x.id===(d.crun||d.ccopy||d.cpost||d.cdel||d.cmoves));
+ if(d.crun&&c)runProgram(c.title,c.combos);
+ if(d.ccopy&&c)copyText(enc({title:c.title,note:c.note,by:c.by,team:c.team,combos:c.combos,moves:defsFor(c.combos).map(cleanMove).filter(Boolean)}),'Code');
+ if(d.cmoves&&c)offerMoves(c.moves,'From the challenge '+c.title+'.');
+ if(d.cdel&&c){S.chals=S.chals.filter(x=>x!==c);save();rChal();if(c.posted)postBoard()}
+ if(d.cpost&&c){c.posted=!c.posted;save();rChal();postBoard()}
+ if(d.brun){const x=BOARD_FLAT[+d.brun];if(x)runProgram(x.title,x.combos)}
+ if(d.bsave){const x=BOARD_FLAT[+d.bsave];if(x){S.chals.unshift(Object.assign(clone(x),{id:uid(),posted:false}));save();rChal();toast('Added to my challenges.')}}});
+let BOARD=[],BOARD_FLAT=[],boardState='off';
+function rBoard(){const el=$('#board');if(!el)return;
+ $('#boardWrap').hidden=boardState==='off';if(boardState==='off'){el.innerHTML='';return}
+ if(boardState==='loading'){el.innerHTML='<p class="note">Loading the board…</p>';return}
+ if(boardState==='slow'){el.innerHTML='<p class="note">The board can’t be reached right now.</p>';return}
+ BOARD_FLAT=[];BOARD.forEach(p=>{let l=[];try{l=JSON.parse(p.list)}catch(e){}if(Array.isArray(l))l.forEach(c=>{try{const x=cleanChal(Object.assign({},c,{by:p.by,team:p.team}));x.mine=p.id===(DB&&DB.id);BOARD_FLAT.push(x)}catch(e){}})});
+ el.innerHTML=BOARD_FLAT.length?BOARD_FLAT.map((c,i)=>chalCard(c,'<button class="btn sm" data-brun="'+i+'">Run</button>'+(c.mine?'':'<button class="btn sm" data-bsave="'+i+'">Keep</button>'))).join(''):'<p class="note">No challenges posted yet.</p>'}
+async function postBoard(){if(!DB)return;const list=S.chals.filter(c=>c.posted).map(c=>({title:c.title,note:c.note,combos:c.combos}));
+ try{await DB.db.doc('challenges/'+DB.id).set({by:byName(),team:teamName(),list:JSON.stringify(list),t:Date.now()})}catch(e){S.chals.forEach(c=>c.posted=false);save();rChal();toast('You can’t post to the board with your access. Share the code instead.')}}
+
+/* ---------- prefs ---------- */
+function rPal(){$('#palList').innerHTML=Object.entries(PALS).map(([k,p])=>'<button class="chip" style="justify-content:space-between;width:100%;min-height:48px;--c:var(--cu)" data-pal="'+k+'" aria-pressed="'+((S.set.pal||'oxblood')===k)+'"><span>'+p.name+'</span><span style="display:flex;gap:4px">'+p.sw.map(h=>'<i style="width:16px;height:16px;border-radius:4px;background:'+h+';border:1px solid var(--line)"></i>').join('')+'</span></button>').join('')}
+$('#palList').addEventListener('click',e=>{const b=e.target.closest('[data-pal]');if(!b)return;S.set.pal=b.dataset.pal;applyPal(S.set.pal);save();rPal()});
+function rPrefs(){rPal();rSongs();rBk();$('#pName').value=S.set.name;$('#pStage').value=S.set.stage||'';$('#pTeam').value=S.set.team;$('#pTeam').disabled=!!S.set.noTeam;$('#pNoTeam').checked=!!S.set.noTeam;$('#pBeep').checked=S.set.beep}
+$('#pName').onchange=e=>{S.set.name=e.target.value.trim();save();who();postIfPosted()};
+$('#pTeam').onchange=e=>{S.set.team=e.target.value.trim();save();who();postIfPosted()};
+$('#pStage').onchange=e=>{S.set.stage=e.target.value.trim();save();who();postIfPosted()};
+$('#pNoTeam').onchange=e=>{S.set.noTeam=e.target.checked;$('#pTeam').disabled=e.target.checked;save();who();postIfPosted()};
+function postIfPosted(){if(S.chals.some(c=>c.posted))postBoard()}
+$('#pBeep').onchange=e=>{S.set.beep=e.target.checked;save()};
+$('#exp').onclick=async()=>{const data=JSON.stringify(S,null,1);let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+ if(dl){try{await dl.save({filename:'the-loom-backup.json',data});markBackup();return}catch(e){}}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='the-loom-backup.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded.');markBackup()}catch(e){copyText(data,'Backup')}};
+$('#expCopy').onclick=()=>{copyText(JSON.stringify(S),'Backup');markBackup()};
+$('#impF').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t);if(!Array.isArray(o.lib))throw 0}catch(x){toast('That file isn’t a Loom backup.');return}
+ confirmBox('Replace everything here with this backup?','Replace',()=>{S=fill(o);save();who();show();toast('Backup loaded.')})});e.target.value=''};
+$('#resetLib').onclick=()=>confirmBox('Bring back the original moves and rules? Moves and rules you added or changed will be lost. Training and challenges stay.','Restore',()=>{S.lib=clone(DEF_LIB);S.rules=clone(DEF_RULES);save();toast('Original moves and rules restored.')});
+
+/* ---------- modal ---------- */
+function modal(html,mount){$('#mbox').innerHTML=html;$('#modal').hidden=false;mount&&mount();const f=$('#mbox input,#mbox select,#mbox textarea,#mbox button');f&&f.focus()}
+function closeModal(){$('#modal').hidden=true;$('#mbox').innerHTML=''}
+function confirmBox(msg,ok,fn){modal('<p>'+esc(msg)+'</p><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="cbOk">'+esc(ok)+'</button></div>',()=>{$('#cbOk').onclick=()=>{closeModal();fn()}})}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#modal').hidden)closeModal();else if(!$('#stage').hidden)$('#sExit').click()}});
+
+/* ---------- choreography ---------- */
+const FORMS=['Line','Two lines','V','Inverted V','Circle','Semicircle','Diagonal','Checkerboard','Cluster','Solo in front','Free'];
+const FACES=['Front','3/4 right','3/4 left','Showgirl right','Showgirl left','Side right','Side left','Back'];
+const faceFix=f=>FACES.includes(f)?f:f==='Diagonal'?'3/4 right':f==='Side'?'Side right':'Front';
+const faceTxt=f=>f?'facing '+(/^(3\/4|Showgirl|Side)/.test(f)?f:f.toLowerCase()):'';
+const CE={p:null,play:false,pos:0,t0:0,rate:1,iv:null,cur:-2,ann:-1,map:null,url:null};
+const cAud=$('#ceAud');
+const useAud=()=>!!cAud.getAttribute('src');
+const f8=x=>{const w=Math.floor(x+1e-9),h=x-w>.25;return(w||(h?'':'0'))+(h?'½':'')};
+const newPart=()=>({layers:[],text:''});
+const newBlock=()=>({id:uid(),label:'',kind:'eights',len:4,bpm:'',form:'',formNote:'',face:'Front',split:false,parts:[newPart()],note:''});
+function segs(p){let t=+p.off||0,bpm=+p.bpm||100,e8=0;return(p.blocks||[]).map((b,i)=>{if(+b.bpm>0)bpm=+b.bpm;const sec=b.kind==='secs',len=Math.max(0,+b.len||0),dur=sec?len:len*8*60/bpm;
+ const s={i,b,start:t,end:t+dur,bpm,e8:sec?null:e8,n8:sec?0:len};t+=dur;if(!sec)e8+=len;return s})}
+const fmtS=sec=>{sec=Math.max(0,sec);const m=Math.floor(sec/60),s=Math.floor(sec%60);return m+':'+String(s).padStart(2,'0')};
+function blockRange(s){return s.b.kind==='secs'?'Free · '+Math.round(s.end-s.start)+' sec':'8s '+f8(s.e8+1)+'–'+f8(s.e8+s.n8)}
+function partNames(pt){return[...vis(pt.layers).map(l=>l.name),pt.text].filter(Boolean).join(' + ')}
+function blockSummary(b){const ps=b.split?b.parts.map((pt,i)=>(i?'B: ':'A: ')+(partNames(pt)||'—')):[partNames(b.parts[0])||'Nothing yet'];return ps.join(' · ')}
+const cp=()=>CE.p;
+/* songs in the browser */
+function idbS(store,mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open('theloom',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('songs'))d.createObjectStore('songs')};r.onerror=()=>rej(r.error);
+ r.onsuccess=()=>{try{const tx=r.result.transaction(store,mode),q=fn(tx.objectStore(store));tx.oncomplete=()=>{res(q&&q.result);r.result.close()};tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}})}
+const songPut=(id,v)=>idbS('songs','readwrite',st=>st.put(v,id)),songGet=id=>idbS('songs','readonly',st=>st.get(id)),songDel=id=>idbS('songs','readwrite',st=>st.delete(id)),songKeys=()=>idbS('songs','readonly',st=>st.getAllKeys());
+/* list */
+function rChor(){if(CE.p&&S.chor.includes(CE.p)){$('#chList').hidden=true;$('#chEd').hidden=false;rEd();return}
+ CE.p=null;$('#chList').hidden=false;$('#chEd').hidden=true;
+ $('#chorItems').innerHTML=S.chor.length?S.chor.map((p,i)=>{const sg=segs(p),end=sg.length?sg[sg.length-1].end:0;return'<div class="item"><div><div class="t">'+esc(p.title||'Untitled')+'</div><div class="m">'+[p.mode==='group'?'Group':'Solo',p.songName||'No song yet',p.blocks.length+' block'+(p.blocks.length===1?'':'s'),end?fmtS(end):''].filter(Boolean).map(esc).join(' · ')+'</div></div><div class="b"><button class="btn sm" data-copen="'+i+'">Open</button></div></div>'}).join(''):'<p class="note">Start your first choreography: give it a title, load the song and add blocks.</p>'}
+$('#chorItems').addEventListener('click',e=>{const b=e.target.closest('[data-copen]');if(b)openChor(S.chor[+b.dataset.copen])});
+$('#chorNew').onclick=()=>{const p={id:'c_'+uid(),title:'New choreography',mode:'solo',songName:'',bpm:100,off:0,blocks:[newBlock()],t:Date.now()};S.chor.unshift(p);save();openChor(p);setTimeout(()=>{$('#ceTitle').focus();$('#ceTitle').select()},50)};
+async function openChor(p){cStop();CE.p=p;CE.cur=-2;CE.la=null;CE.lb=null;CE.loop=false;$('#ceLoop').checked=false;if(CE.url){URL.revokeObjectURL(CE.url);CE.url=null}cAud.removeAttribute('src');cAud.hidden=true;$('#ceMsg').textContent='';
+ rChor();try{const s=await songGet(p.id);if(s&&s.blob&&CE.p===p){CE.url=URL.createObjectURL(s.blob);cAud.src=CE.url;cAud.hidden=false}}catch(e){}rSong()}
+$('#ceBack').onclick=()=>{cPause();CE.p=null;rChor()};
+/* editor */
+function rSong(){const p=cp();if(!p)return;$('#ceSong').textContent=useAud()?'Playing from this device: '+(p.songName||'song'):p.songName?'Load your copy of '+p.songName+' to play along.':'Load the song for this choreography. It stays on this device.';
+ $('#ceBpm').value=p.bpm;$('#ceOff').value=(Math.round((+p.off||0)*100)/100);$('#ceMap').hidden=!useAud()||!!CE.map}
+function rEd(){const p=cp();if(!p)return;if(document.activeElement!==$('#ceTitle'))$('#ceTitle').value=p.title;
+ document.querySelectorAll('[data-cmode]').forEach(b=>b.setAttribute('aria-pressed',String(p.mode===b.dataset.cmode)));
+ const sg=segs(p),opts=sg.map(s=>'<option value="'+s.i+'">'+(s.i+1)+(s.b.label?' · '+esc(s.b.label):'')+'</option>').join('');
+ $('#ceLa').innerHTML=opts;$('#ceLb').innerHTML=opts;$('#ceLa').value=String(CE.la!=null&&CE.la<sg.length?CE.la:0);$('#ceLb').value=String(CE.lb!=null&&CE.lb<sg.length?CE.lb:Math.max(0,sg.length-1));
+ const end=sg.length?sg[sg.length-1].end:1,cols=['var(--cu)','var(--em)','var(--gold)','var(--tq)'];
+ $('#ceTl').innerHTML=sg.map(s=>'<b style="left:'+(100*s.start/end)+'%;width:'+(100*(s.end-s.start)/end)+'%;background:'+cols[s.i%4]+'" title="'+esc(s.b.label||'Block '+(s.i+1))+'"></b>').join('')+'<i id="ceHead"></i>';
+ $('#ceBlocks').innerHTML=sg.map(s=>{const b=s.b,g=p.mode==='group';
+  return'<div class="item blk" data-bi="'+s.i+'" style="border-left:6px solid '+cols[s.i%4]+'"><div><div class="m">'+esc(blockRange(s))+' · '+fmtS(s.start)+(+b.bpm>0?' · '+b.bpm+' BPM':'')+'</div><div class="t">'+esc(b.label||'Block '+(s.i+1))+'</div>'+
+  ((g&&(b.form||b.formNote))||b.face?'<div class="m">'+esc([g?b.form:'',g?b.formNote:'',faceTxt(b.face)].filter(Boolean).join(' · '))+'</div>':'')+
+  (b.split?b.parts.map((pt,j)=>'<div style="margin-top:4px"><span class="pill">Group '+(j?'B':'A')+'</span> '+esc(partNames(pt)||'—')+'</div>').join(''):'<div class="pills">'+vis(b.parts[0].layers).map(l=>'<span class="pill" style="--c:'+(CAT[l.cat]?CAT[l.cat].c:'#999')+'">'+esc(l.name)+(l.vars&&l.vars.length?': '+esc(l.vars.join(', ')):'')+'</span>').join('')+(b.parts[0].text?'<span class="pill">'+esc(b.parts[0].text)+'</span>':'')+(!b.parts[0].layers.length&&!b.parts[0].text?'<span class="note">Nothing yet. Tap Edit.</span>':'')+'</div>')+
+  (b.note?'<div class="m" style="margin-top:4px">'+esc(b.note)+'</div>':'')+'</div>'+
+  '<div class="b"><button class="btn sm" data-cplay="'+s.i+'">Play from here</button><button class="btn sm" data-cedit="'+s.i+'">Edit</button><button class="btn sm" data-cup="'+s.i+'" aria-label="Move up">↑</button><button class="btn sm" data-cdown="'+s.i+'" aria-label="Move down">↓</button><button class="btn sm" data-cdup="'+s.i+'">Copy</button><button class="btn sm bad" data-cdel="'+s.i+'">Delete</button></div></div>'}).join('')||'<p class="note">No blocks yet. Add one, or load the song and use Map sections.</p>';
+ CE.cur=-2;rSong();cTick()}
+$('#ceTitle').oninput=e=>{const p=cp();if(p){p.title=e.target.value;save()}};
+document.querySelectorAll('[data-cmode]').forEach(b=>b.onclick=()=>{const p=cp();if(!p)return;p.mode=b.dataset.cmode;if(p.mode==='solo')p.blocks.forEach(x=>{if(x.split){x.split=false;x.parts=[x.parts[0]]}});save();rEd()});
+const numIn=v=>parseFloat(String(v).trim().replace(',','.'));
+$('#ceBpm').onchange=e=>{const v=numIn(e.target.value),p=cp();if(!p)return;if(!(v>=40&&v<=220)){toast('Tempo must be between 40 and 220 BPM.');rSong();return}p.bpm=Math.round(v*10)/10;save();rEd()};
+$('#ceOff').onchange=e=>{const v=numIn(e.target.value),p=cp();if(!p)return;if(!(v>=0)){rSong();return}p.off=v;save();rEd()};
+$('#ceX2').onclick=()=>{const p=cp();if(!p)return;p.bpm=Math.min(220,Math.round(p.bpm*20)/10);save();rEd()};
+$('#ceH').onclick=()=>{const p=cp();if(!p)return;p.bpm=Math.max(40,Math.round(p.bpm*5)/10);save();rEd()};
+$('#ceBlocks').addEventListener('click',e=>{const b=e.target.closest('button');const p=cp();if(!b||!p)return;const d=b.dataset,i=+(d.cplay??d.cedit??d.cup??d.cdown??d.cdup??d.cdel);
+ if(d.cplay!==undefined){const s=segs(p)[i],beat=60/s.bpm;cSeek(Math.max(0,s.start-(s.b.kind==='secs'?2:4*beat)));if(!CE.play)cPlay();return}
+ if(d.cedit!==undefined){editBlock(i);return}
+ if(d.cup!==undefined&&i>0){[p.blocks[i-1],p.blocks[i]]=[p.blocks[i],p.blocks[i-1]]}
+ if(d.cdown!==undefined&&i<p.blocks.length-1){[p.blocks[i+1],p.blocks[i]]=[p.blocks[i],p.blocks[i+1]]}
+ if(d.cdup!==undefined){const c=clone(p.blocks[i]);c.id=uid();p.blocks.splice(i+1,0,c)}
+ if(d.cdel!==undefined){confirmBox('Delete block '+(i+1)+'?','Delete',()=>{p.blocks.splice(i,1);save();rEd()});return}
+ save();rEd()});
+$('#ceAdd').onclick=()=>{const p=cp();if(!p)return;const b=newBlock(),last=p.blocks[p.blocks.length-1];if(last){b.form=last.form;b.face=last.face}p.blocks.push(b);save();rEd();editBlock(p.blocks.length-1)};
+/* block editor */
+let ED=null,EDi=-1;
+function partHtml(pt,pi){const favOpts=(S.cur.length&&!isImp(S.cur)?'<option value="cur">Current practice combo</option>':'')+S.favs.map(f=>'<option value="'+esc(f.id)+'">'+esc(f.layers.map(l=>l.name).join(' + '))+'</option>').join('');
+ return'<div class="panel" style="padding:12px;margin-top:10px">'+(ED.split?'<h3 style="margin-bottom:6px">Group '+(pi?'B':'A')+'</h3>':'')+
+ (favOpts?'<label class="f">Fill from a combo<select data-pfill="'+pi+'"><option value="">Choose…</option>'+favOpts+'</select></label>':'')+
+ '<div class="list" style="margin-top:8px;gap:6px">'+CATS.map(c=>{const L=pt.layers.find(l=>l.cat===c.id),ms=S.lib.filter(m=>m.cat===c.id);const extra=L&&!ms.some(m=>m.id===L.id)?'<option value="'+esc(L.id)+'" selected>'+esc(L.name)+'</option>':'';const m=L&&mv(L.id);
+  return'<div style="display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px;align-items:center"><span class="cat" style="--c:'+c.c+'">'+c.name+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><select data-pc="'+pi+'|'+c.id+'" style="flex:1 1 160px"><option value="">—</option>'+extra+ms.map(x=>'<option value="'+esc(x.id)+'"'+(L&&L.id===x.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
+  (L&&m&&!m.kind?.match(/path|wrist/)?(m.v||[]).map((g,gi)=>'<select data-pv="'+pi+'|'+c.id+'|'+gi+'" style="flex:1 1 120px">'+g.map(o=>'<option'+(L.vars[gi]===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>').join(''):L&&L.vars.length?'<span class="note" style="align-self:center">'+esc(L.vars.join(' · '))+'</span>':'')+'</div></div>'}).join('')+'</div>'+
+ '<label class="f" style="margin-top:8px">Or describe it in words<input data-ptext="'+pi+'" maxlength="200" value="'+esc(pt.text)+'" placeholder="Walk to stage left, turn to the audience"></label></div>'}
+function rEdParts(){$('#edParts').innerHTML=ED.parts.map(partHtml).join('')}
+function edKind(){const s=$('#bK').value==='secs';$('#bLenL').firstChild.textContent=s?'Length (seconds)':'Length (eights)';$('#bLen').step=s?'1':'0.5'}
+function editBlock(i){const p=cp();EDi=i;ED=clone(p.blocks[i]);const g=p.mode==='group';
+ modal('<h3>Block '+(i+1)+'</h3><div class="list">'+
+ '<label class="f">Name<input id="bN" maxlength="40" value="'+esc(ED.label)+'" placeholder="Intro, verse, chorus, drum solo"></label>'+
+ '<div class="grid2" style="margin:0"><label class="f">Counted in<select id="bK"><option value="eights"'+(ED.kind!=='secs'?' selected':'')+'>Eights</option><option value="secs"'+(ED.kind==='secs'?' selected':'')+'>Seconds (free time)</option></select></label><label class="f" id="bLenL">Length<input id="bLen" type="number" min="0.5" max="600" value="'+(+ED.len||4)+'"></label><label class="f">New tempo from here<input id="bBpm" type="text" inputmode="decimal" value="'+esc(ED.bpm)+'" placeholder="Same"></label></div>'+
+ '<label class="f">Facing (where you look, from the dancer\'s side)<select id="bFace">'+FACES.map(f=>'<option'+(faceFix(ED.face)===f?' selected':'')+'>'+f+'</option>').join('')+'</select></label>'+
+ (g?'<div class="grid2" style="margin:0"><label class="f">Formation<select id="bF"><option value="">—</option>'+FORMS.map(f=>'<option'+(ED.form===f?' selected':'')+'>'+f+'</option>').join('')+'</select></label></div><label class="f">Formation details<input id="bFN" maxlength="80" value="'+esc(ED.formNote)+'" placeholder="Maria in front, the rest in a line"></label><label class="sw"><input type="checkbox" id="bSplit"'+(ED.split?' checked':'')+'> Group A and group B do different things</label>':'')+
+ '<div id="edParts"></div><label class="f">Note<input id="bNote" maxlength="200" value="'+esc(ED.note)+'"></label></div>'+
+ '<div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="bOk">Save block</button></div>',()=>{
+  edKind();$('#bK').onchange=edKind;rEdParts();
+  const sp=$('#bSplit');if(sp)sp.onchange=()=>{ED.split=sp.checked;if(ED.split&&ED.parts.length<2)ED.parts.push(newPart());if(!ED.split)ED.parts=[ED.parts[0]];rEdParts()};
+  const box=$('#edParts');
+  box.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+   if(d.pc){const[pi,cat]=d.pc.split('|'),pt=ED.parts[+pi];pt.layers=pt.layers.filter(l=>l.cat!==cat);const m=mv(t.value);if(m){const L=makeLayer(m);if(!m.kind||!/path|wrist/.test(m.kind))L.vars=(m.v||[]).filter(g=>g.length).map(g=>g[0]);pt.layers.push(L);pt.layers=order(pt.layers)}rEdParts()}
+   if(d.pv){const[pi,cat,gi]=d.pv.split('|'),L=ED.parts[+pi].layers.find(l=>l.cat===cat);if(L)L.vars[+gi]=t.value}
+   if(d.pfill){const v=t.value,src=v==='cur'?S.cur:(S.favs.find(f=>f.id===v)||{}).layers;if(src){ED.parts[+d.pfill].layers=clone(src).filter(l=>!isImp([l])).map(l=>{delete l.lock;return l})}rEdParts()}});
+  box.addEventListener('input',e=>{const d=e.target.dataset;if(d.ptext!==undefined)ED.parts[+d.ptext].text=e.target.value});
+  $('#bOk').onclick=()=>{const len=numIn($('#bLen').value);if(!(len>0)){toast('Give the block a length.');return}const bp=String($('#bBpm').value).trim();const bv=bp?numIn(bp):'';
+   if(bp&&!(bv>=40&&bv<=220)){toast('Tempo must be between 40 and 220 BPM, or empty.');return}
+   ED.label=$('#bN').value.trim();ED.kind=$('#bK').value;ED.len=ED.kind==='secs'?Math.round(len):Math.round(len*2)/2;ED.bpm=bp?Math.round(bv*10)/10:'';ED.note=$('#bNote').value.trim();
+   ED.face=$('#bFace').value;if($('#bF')){ED.form=$('#bF').value;ED.formNote=$('#bFN').value.trim()}
+   const p=cp();p.blocks[EDi]=ED;save();closeModal();rEd()}})}
+/* playback */
+function cTime(){return useAud()?cAud.currentTime:CE.play?CE.pos+(performance.now()-CE.t0)/1000*CE.rate:CE.pos}
+function cSeek(t){t=Math.max(0,t);if(useAud()){try{cAud.currentTime=t}catch(e){}}else{CE.pos=t;CE.t0=performance.now()}CE.ann=-1;cTick()}
+function cRun(on){clearInterval(CE.iv);if(on)CE.iv=setInterval(cTick,50);$('#ceGo').textContent=on?'Pause':'Play';$('#cGo').textContent=on?'Pause':'Play'}
+function cPlay(){try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume&&T.ac.resume()}catch(e){}
+ if(useAud()){cAud.playbackRate=CE.rate;cAud.preservesPitch=true;cAud.play().catch(()=>toast('Press play on the player to start the song.'))}else{CE.t0=performance.now();CE.play=true;cRun(true)}}
+function cPause(){if(useAud()){if(!cAud.paused)cAud.pause()}else{CE.pos=cTime();CE.play=false;cRun(false)}}
+function cStop(){cPause();cSeek(0)}
+cAud.addEventListener('play',()=>{CE.play=true;cRun(true)});
+cAud.addEventListener('pause',()=>{CE.play=false;cRun(false);cTick()});
+cAud.addEventListener('seeked',()=>{CE.ann=-1;cTick()});
+$('#ceGo').onclick=()=>CE.play?cPause():cPlay();
+$('#ceStart').onclick=()=>cSeek(0);
+$('#ceRate').onchange=e=>{const r=+e.target.value||1;if(!useAud()&&CE.play){CE.pos=cTime();CE.t0=performance.now()}CE.rate=r;if(useAud()){cAud.playbackRate=r;cAud.preservesPitch=true}};
+$('#ceLoop').onchange=e=>{CE.loop=e.target.checked};
+$('#ceLa').onchange=e=>{CE.la=+e.target.value};$('#ceLb').onchange=e=>{CE.lb=+e.target.value};
+$('#ceOne').onclick=()=>{const p=cp();if(!p)return;p.off=Math.round(cTime()*100)/100;save();rEd();toast('Block 1 now starts at '+fmtS(p.off)+'.')};
+function partsHtml(b){const one=(pt)=>rowsHtml(pt.layers,false,false)+(pt.text?'<div class="row" style="--c:var(--cu)"><div class="thr"></div><div><div class="cat">In words</div><div class="mv">'+esc(pt.text)+'</div></div><div></div></div>':'');
+ return b.split?b.parts.map((pt,j)=>'<div class="cat" style="--c:var(--em);font-size:max(13px,calc(var(--fs,64px)*.28));margin-top:6px">Group '+(j?'B':'A')+'</div>'+one(pt)).join(''):one(b.parts[0])}
+function cTick(){const p=cp();if(!p)return;const t=cTime(),sg=segs(p),end=sg.length?sg[sg.length-1].end:0;
+ let i=sg.findIndex(s=>t>=s.start&&t<s.end);if(i<0)i=sg.length&&t<sg[0].start?-1:sg.length;
+ if(CE.loop&&sg.length){const a=+$('#ceLa').value,b=+$('#ceLb').value;if(a<=b&&sg[b]&&t>=sg[b].end-.03&&t<sg[b].end+1.5){cSeek(sg[a].start);return}}
+ if(!useAud()&&CE.play&&t>=end+2&&sg.length){cPause();cSeek(end)}
+ const s=sg[i];let beat='';
+ if(i===-1){const b0=sg[0],bt=60/b0.bpm,left=b0.start-t;beat=left<=8*bt?'Count-in '+Math.max(1,8-Math.ceil(left/bt)+1)+' · '+b0.bpm+' BPM':'Starts in '+fmtS(left)}
+ else if(s){if(s.b.kind==='secs')beat='Free time · '+fmtS(s.end-t)+' left';else{const bt=60/s.bpm,b=Math.floor((t-s.start)/bt+1e-6);beat='Count '+(b%8+1)+' · 8 '+f8(s.e8+Math.floor(b/8)+1)+' · '+s.bpm+' BPM'}}
+ else beat=sg.length?'End':'';
+ $('#ceTime').textContent=$('#cTime').textContent=fmtS(t);$('#ceBeat').textContent=$('#cBeat').textContent=beat;
+ const h=$('#ceHead');if(h)h.style.left=Math.min(100,100*t/(end||1))+'%';
+ const nx=sg[i+1]||(i===-1?sg[0]:null);
+ if(i!==CE.cur){CE.cur=i;document.querySelectorAll('#ceBlocks .blk').forEach(el=>el.classList.toggle('on',+el.dataset.bi===i));
+  $('#ceNow').textContent=s?'Now: '+(s.b.label||'Block '+(i+1))+' · '+blockSummary(s.b):i===-1?'Before block 1':'';
+  $('#ceNext').textContent=nx&&i>-1?'Next: '+(nx.b.label||'Block '+(nx.i+1))+' · '+blockSummary(nx.b):'';
+  const g=p.mode==='group';
+  $('#cHead').textContent=s?[s.b.label||'Block '+(i+1),g?s.b.form:'',g?s.b.formNote:'',faceTxt(s.b.face)].filter(Boolean).join(' · '):i===-1?'Get ready':'';
+  $('#cCombo').innerHTML=s?partsHtml(s.b):nx?partsHtml(nx.b):'';
+  $('#cNext').textContent=nx&&i>-1?'Next: '+(nx.b.label?nx.b.label+' · ':'')+blockSummary(nx.b):'';
+  if(CE.play&&i>0&&s)beep(880,.3,.3);fitC()}
+ if(CE.play&&s&&nx&&i>-1&&CE.ann!==i&&t>=s.end-Math.max(1,S.set.warn)){CE.ann=i;if(S.set.voice){const names=[...nx.b.parts.flatMap(pt=>vis(pt.layers).map(l=>l.name)),...nx.b.parts.map(pt=>pt.text).filter(Boolean)];say(names.length?names:[nx.b.label||'Next block'],'Next: ')}}}
+/* full screen */
+function fitC(){const st=$('#cStage'),c=$('#cCombo');if(st.hidden)return;c.classList.toggle('two',c.querySelectorAll('.row').length>5&&window.innerWidth>=700);let f=Math.min(120,Math.max(28,window.innerWidth/(c.classList.contains('two')?13:7)));c.style.setProperty('--fs',f+'px');
+ for(let k=0;k<40&&f>16&&(st.scrollHeight>st.clientHeight+1||[...c.querySelectorAll('.mv')].some(m=>m.scrollWidth>m.clientWidth+1));k++){f*=.93;c.style.setProperty('--fs',f+'px')}}
+window.addEventListener('resize',fitC);
+$('#ceFs').onclick=()=>{$('#cStage').hidden=false;CE.cur=-2;cTick();setTimeout(fitC,300);try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('#cExit').onclick=()=>{$('#cStage').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('#cGo').onclick=()=>CE.play?cPause():cPlay();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cStage').hidden&&$('#modal').hidden)$('#cExit').click()});
+/* song */
+$('#ceFile').onchange=async e=>{const f=e.target.files[0],p=cp();e.target.value='';if(!f||!p)return;if(f.size>60e6){toast('That file is very large. Use an mp3 or m4a under 60 MB.');return}
+ cPause();if(CE.url)URL.revokeObjectURL(CE.url);CE.url=URL.createObjectURL(f);cAud.src=CE.url;cAud.hidden=false;p.songName=f.name.replace(/\.[^.]+$/,'');save();
+ try{await songPut(p.id,{blob:f,name:f.name,size:f.size,t:Date.now()});if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(x){toast('The song couldn’t be saved on this device. It plays now, but you’ll need to load it again next time.')}
+ rSong();$('#ceMsg').textContent='Finding the tempo…';
+ try{const buf=await f.arrayBuffer(),OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ctx=new OAC(1,44100,44100);
+  const ab=await new Promise((res,rej)=>{const q=ctx.decodeAudioData(buf,res,rej);if(q&&q.then)q.then(res,rej)});
+  const sr=ab.sampleRate,start=Math.floor(Math.min(30,ab.duration*.25)*sr),len=Math.min(ab.length-start,40*sr),x=new Float32Array(len),ch=ab.numberOfChannels;
+  for(let c=0;c<ch;c++){const d=ab.getChannelData(c);for(let k=0;k<len;k++)x[k]+=d[start+k]/ch}
+  await new Promise(r=>setTimeout(r,30));const res=detectBpm(x,sr);
+  if(!res){$('#ceMsg').textContent='No steady beat found. Type the tempo, or tap it in Practice.';return}
+  const bs=60/res.bpm;let off=(start/sr+res.phase)%bs;if(off<0)off+=bs;p.bpm=res.bpm;p.off=Math.round(off*100)/100;save();rEd();
+  $('#ceMsg').textContent='About '+Math.round(res.bpm)+' BPM. Block 1 starts on the first beat. If your choreography starts later, play the song and press Block 1 starts here on that 1.'}
+ catch(x){$('#ceMsg').textContent='The tempo couldn’t be read from this file. Type it in.'}};
+/* map sections */
+$('#ceMap').onclick=()=>{const p=cp();if(!p||!useAud())return;const go=()=>{CE.map=[];$('#ceMap').hidden=true;$('#ceMapDone').hidden=false;$('#ceMapDone').textContent='Done mapping';$('#ceMsg').textContent='Press New section each time the music changes. Press Done mapping at the end.';
+  const nb=document.createElement('button');nb.className='btn pri';nb.id='ceMark';nb.textContent='New section';nb.onclick=()=>{CE.map.push(cAud.currentTime);toast('Section '+(CE.map.length+1)+' starts at '+fmtS(cAud.currentTime))};$('#ceMapDone').before(nb);cSeek(0);cPlay()};
+ if(p.blocks.some(b=>b.parts.some(pt=>pt.layers.length||pt.text)))confirmBox('Mapping replaces the blocks you have with empty sections. Go ahead?','Map sections',go);else go()};
+$('#ceMapDone').onclick=()=>{const p=cp();cPause();const mk=$('#ceMark');if(mk)mk.remove();$('#ceMapDone').hidden=true;const marks=CE.map||[];CE.map=null;
+ const e8=8*60/(p.bpm||100),off=+p.off||0,endK=Math.max(1,Math.round(((cAud.duration||0)-off)/e8));
+ const ks=[...new Set(marks.map(t=>Math.round((t-off)/e8)).filter(k=>k>0&&k<endK))].sort((a,b)=>a-b),bd=[0,...ks,endK];
+ p.blocks=bd.slice(1).map((k,j)=>Object.assign(newBlock(),{label:'Section '+(j+1),len:k-bd[j]}));save();rEd();rSong();$('#ceMsg').textContent=p.blocks.length+' sections made from your marks. Edit each one to fill it in.'};
+/* share */
+const cleanStr=(v,n)=>str(v,n);
+function chorExport(p){return{title:p.title,mode:p.mode,songName:p.songName,bpm:p.bpm,off:p.off,blocks:p.blocks.map(b=>({label:b.label,kind:b.kind,len:b.len,bpm:b.bpm,form:b.form,formNote:b.formNote,face:b.face,split:b.split,note:b.note,parts:b.parts.map(pt=>({layers:pt.layers.map(cleanLayer),text:pt.text}))})),moves:defsFor(p.blocks.flatMap(b=>b.parts.map(pt=>pt.layers))).map(cleanMove).filter(Boolean)}}
+function chorClean(o){if(!o||!Array.isArray(o.blocks))throw 0;const n=v=>Math.max(0,+v||0);
+ return{id:'c_'+uid(),title:str(o.title,80)||'Choreography',mode:o.mode==='group'?'group':'solo',songName:str(o.songName,120),bpm:Math.min(220,Math.max(40,+o.bpm||100)),off:n(o.off),t:Date.now(),
+  blocks:o.blocks.slice(0,200).map(b=>({id:uid(),label:str(b.label,40),kind:b.kind==='secs'?'secs':'eights',len:Math.min(600,n(b.len))||4,bpm:+b.bpm>=40&&+b.bpm<=220?+b.bpm:'',form:FORMS.includes(b.form)?b.form:'',formNote:str(b.formNote,80),face:faceFix(b.face),split:!!b.split,note:str(b.note,200),
+   parts:(Array.isArray(b.parts)&&b.parts.length?b.parts:[{}]).slice(0,b.split?2:1).map(pt=>({layers:(Array.isArray(pt.layers)?pt.layers:[]).slice(0,10).map(cleanLayer),text:str(pt.text,200)}))})),
+  moves:(Array.isArray(o.moves)?o.moves.slice(0,40):[]).map(cleanMove).filter(Boolean)}}
+$('#ceCopy').onclick=()=>{const p=cp();if(p)copyText('LOOMCHOR1:'+b64(chorExport(p)),'Code')};
+$('#ceDel').onclick=()=>{const p=cp();if(!p)return;confirmBox('Delete '+(p.title||'this choreography')+' and its saved song from this device?','Delete',()=>{cPause();S.chor=S.chor.filter(x=>x!==p);songDel(p.id).catch(()=>{});CE.p=null;save();rChor();toast('Choreography deleted.')})};
+$('#chorImp').onclick=()=>modal('<h3>Add a choreography</h3><label class="f">Paste the code<textarea id="chorCode"></textarea></label><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="chorGo">Add</button></div>',()=>{$('#chorGo').onclick=()=>{
+ const v=String($('#chorCode').value).trim();let o;try{if(!v.startsWith('LOOMCHOR1:'))throw 0;o=chorClean(unb64(v.slice(10)))}catch(e){toast('That code doesn’t look right.');return}
+ const ms=o.moves;delete o.moves;S.chor.unshift(o);save();closeModal();rChor();if(!offerMoves(ms,'The choreography '+o.title+' uses moves that are not in your library. Add them?'))toast('Choreography added. Open it and load your copy of the song.')}});
+/* songs in settings */
+async function rSongs(){const el=$('#songList');if(!el)return;let keys=[];try{keys=await songKeys()}catch(e){el.innerHTML='<p class="note">Songs can’t be saved in this browser.</p>';return}
+ const rows=[];for(const k of keys){let s=null;try{s=await songGet(k)}catch(e){}const p=S.chor.find(x=>x.id===k);rows.push('<div class="item"><div><div class="t">'+esc(p?p.title:'Choreography deleted')+'</div><div class="m">'+esc((s&&s.name)||'')+' · '+((s&&s.size||0)/1e6).toFixed(1)+' MB</div></div><div class="b"><button class="btn sm bad" data-sdel="'+esc(k)+'">Delete song</button></div></div>')}
+ let est='';try{const e=await navigator.storage.estimate();est='Using '+(e.usage/1e6).toFixed(1)+' MB of about '+Math.round(e.quota/1e6)+' MB this browser allows.'}catch(e){}
+ el.innerHTML=(rows.join('')||'<p class="note">No songs saved yet.</p>')+(est?'<p class="note" style="margin-top:8px">'+est+'</p>':'')}
+$('#songList').addEventListener('click',e=>{const b=e.target.closest('[data-sdel]');if(!b)return;const k=b.dataset.sdel;confirmBox('Delete this song from this device? The choreography stays.','Delete song',async()=>{try{await songDel(k)}catch(x){}if(CE.p&&CE.p.id===k){cAud.removeAttribute('src');cAud.hidden=true}rSongs()})});
+/* ---------- welcome, help, backup reminder ---------- */
+const lang=()=>S.set.lang||((navigator.language||'').toLowerCase().startsWith('el')?'el':'en');
+const TX=()=>TEXTS[lang()]||TEXTS.en;
+const byName=()=>str(S.set.stage||S.set.name,40),teamName=()=>S.set.noTeam?'':str(S.set.team,40);
+const langBar=()=>'<div class="chips" style="justify-content:end;margin-bottom:6px"><button class="chip" data-lang="el" aria-pressed="'+(lang()==='el')+'" style="--c:var(--cu)">EL</button><button class="chip" data-lang="en" aria-pressed="'+(lang()==='en')+'" style="--c:var(--cu)">EN</button></div>';
+const icoIn=x=>'<span style="display:inline-block;width:18px;height:18px;vertical-align:-3px">'+x+'</span>';
+const fillIco=s=>s.replace('{LOCK}',icoIn(ICON_LOCK)).replace('{RE}',icoIn(ICON_RE));
+function onLang(fn){$('#mbox').querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{fn();S.set.lang=b.dataset.lang;save()})}
+function showWelcome(){const t=TX();
+ modal(langBar()+'<h2>'+t.welcomeTitle+'</h2><p style="margin-top:8px">'+t.welcomeIntro+'</p><div class="list"><label class="f">'+t.name+'<input id="wN" maxlength="40" value="'+esc(S.set.name)+'"></label><label class="f">'+t.stage+'<input id="wS" maxlength="40" value="'+esc(S.set.stage||'')+'"></label><label class="f">'+t.team+'<input id="wT" maxlength="40" value="'+esc(S.set.team)+'"'+(S.set.noTeam?' disabled':'')+'></label><label class="sw"><input type="checkbox" id="wNo"'+(S.set.noTeam?' checked':'')+'> '+t.noTeam+'</label></div><h3 style="margin-top:18px">'+t.howTitle+'</h3><ol style="margin:0;padding-left:22px">'+t.how.map(x=>'<li style="margin:6px 0">'+x+'</li>').join('')+'</ol><div class="acts"><button class="btn pri" id="wGo">'+t.start+'</button></div>',()=>{
+  const keep=()=>{S.set.name=$('#wN').value.trim();S.set.stage=$('#wS').value.trim();S.set.team=$('#wT').value.trim();S.set.noTeam=$('#wNo').checked};
+  $('#wNo').onchange=e=>{$('#wT').disabled=e.target.checked};
+  onLang(()=>{keep();setTimeout(showWelcome,0)});
+  $('#wGo').onclick=()=>{keep();S.set.welcomed=true;S.set.since=S.set.since||Date.now();save();who();closeModal();if(!$('#prefs').hidden)rPrefs();postIfPosted()}})}
+function showHelp(){const t=TX();
+ modal(langBar()+'<h2>'+t.helpTitle+'</h2>'+t.help.map(([h,items])=>'<h3 style="margin-top:16px;margin-bottom:6px">'+h+'</h3><ul style="margin:0;padding-left:20px">'+items.map(i=>'<li style="margin:5px 0">'+fillIco(i)+'</li>').join('')+'</ul>').join('')+'<p class="note" style="margin-top:16px">The Loom · Version '+APP_VERSION+' · '+APP_DATE[lang()]+'</p><div class="acts"><button class="btn" id="hW">'+t.showWelcome+'</button><button class="btn pri" data-close>'+t.close+'</button></div>',()=>{
+  onLang(()=>setTimeout(showHelp,0));$('#hW').onclick=()=>{closeModal();showWelcome()}})}
+$('#helpBtn').onclick=showHelp;
+function rBk(){const lb=S.set.lastBackup,d=lb?Math.floor((Date.now()-lb)/864e5):null;$('#lastBk').textContent='Last backup: '+(d===null?'never':d===0?'today':d===1?'1 day ago':d+' days ago');
+ $('#verLine').textContent='The Loom · Version '+APP_VERSION+' · '+APP_DATE.en}
+function markBackup(){S.set.lastBackup=Date.now();save();rBk()}
+function backupNag(){const now=Date.now(),M=30*864e5,has=S.favs.length||S.chor.length||S.chals.length||S.lib.some(m=>!DEF_IDS.has(m.id));
+ if(!S.set.welcomed||!has||now-(S.set.lastBackup||S.set.since||now)<M||now-(S.set.backupNag||0)<M)return;
+ S.set.backupNag=now;save();const t=TX();modal('<p>'+t.backupNag+'</p><div class="acts"><button class="btn" data-close>'+t.later+'</button><button class="btn pri" id="nagGo">'+t.backupNow+'</button></div>',()=>{$('#nagGo').onclick=()=>{closeModal();$('#exp').click()}})}
+/* ---------- start ---------- */
+if(!S.cur||!S.cur.length){S.cur=buildBody([])||[];const n=neutral();if(n)S.cur.push(n)}
+else if(S.set.expr!==false&&!S.cur.some(isEx)&&!isImp(S.cur)){const n=neutral();if(n)S.cur.push(n)}
+S.set.cats=S.set.cats.filter(c=>c!=='expression');if(S.set.layers>BODY.length)S.set.layers=BODY.length;
+S.added=S.added||[];DEF_LIB.filter(m=>['st_rond_f','st_rond_b'].includes(m.id)&&!S.added.includes(m.id)).forEach(m=>{if(!S.lib.some(x=>x.id===m.id))S.lib.push(clone(m));S.added.push(m.id)});
+S.lib.forEach(m=>{if(m.name==='Ροντέ μπρος')m.name='Ronde μπρος';if(m.name==='Ροντέ πίσω')m.name='Ronde πίσω'});
+if(!S.added.includes('inter1')){['p_maya','c_side','a_snake'].forEach(i=>{const m=mv(i);if(m)m.inter=true});if(!mv('t_breathe')){const b=DEF_LIB.find(m=>m.id==='t_breathe');const at=S.lib.findIndex(m=>m.id==='t_spiral');S.lib.splice(at<0?S.lib.length:at+1,0,clone(b))}S.added.push('inter1')}
+if(!S.rules.some(r=>r.id==='r10')&&!(S.added||[]).includes('r10')){S.rules.push(clone(DEF_RULES.find(r=>r.id==='r10')));S.added.push('r10')}
+{const r6=S.rules.find(r=>r.id==='r6'),d6=DEF_RULES.find(r=>r.id==='r6');if(r6&&r6.why==='Spiral already uses head, chest and hips'){r6.b=clone(d6.b);r6.why=d6.why}}
+(S.chor||[]).forEach(p=>(p.blocks||[]).forEach(b=>{b.face=faceFix(b.face)}));
+if(!S.lib.some(m=>m.id==='e_neutral'))S.lib.unshift(M('e_neutral','expression','Neutral',0,1));
+if(!S.favs.length&&!S.t){const ex=[['p_maya','st_cross','a_snake'],['c_circle','p_lock','e_power']];
+ S.favs=ex.map(ids=>({id:uid(),layers:order(ids.map(i=>makeLayer(mv(i)))),t:0}))}
+applyPal(S.set.pal);
+who();show();
+setTimeout(()=>{if(!S.set.welcomed)showWelcome();else backupNag()},400);
+/* ---------- data file (Chrome / Edge on a computer) ---------- */
+let FH=null,fsBusy=false,fsAgain=false,fsLast=null;
+const fsOK='showSaveFilePicker' in window&&'indexedDB' in window&&!/Android|iPhone|iPad/i.test(navigator.userAgent);
+function idb(mode,fn){return new Promise((res,rej)=>{const r=indexedDB.open('theloom',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('songs'))d.createObjectStore('songs')};r.onerror=()=>rej(r.error);r.onsuccess=()=>{try{const tx=r.result.transaction('kv',mode),st=tx.objectStore('kv'),q=fn(st);tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error)}catch(e){rej(e)}}})}
+const idbGet=k=>idb('readonly',st=>st.get(k)),idbSet=(k,v)=>idb('readwrite',st=>st.put(v,k)),idbDel=k=>idb('readwrite',st=>st.delete(k));
+function fsUi(state,name){$('#fsYes').hidden=!fsOK;$('#fsNo').hidden=fsOK;if(!fsOK)return;
+ const on=state==='on',re=state==='re';$('#fsNew').hidden=on||re;$('#fsOpen').hidden=on||re;$('#fsRe').hidden=!re;$('#fsOff').hidden=!(on||re);
+ $('#fsStatus').textContent=on?'Saving to '+name+(fsLast?' · last saved '+fsLast:''):re?'Your data file '+name+' needs a click to reconnect.':'No data file yet.'}
+async function fsWrite(){if(!FH)return;if(fsBusy){fsAgain=true;return}fsBusy=true;
+ try{const w=await FH.createWritable();await w.write(JSON.stringify(S));await w.close();S.set.lastBackup=Date.now();fsLast=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});fsUi('on',FH.name)}
+ catch(e){FH=null;fsUi('re',(await idbGet('file').catch(()=>null)||{}).name||'');}
+ fsBusy=false;if(fsAgain){fsAgain=false;fsWrite()}}
+async function fsUse(h,read){FH=h;await idbSet('file',h).catch(()=>{});
+ if(read){try{const o=JSON.parse(await (await h.getFile()).text());if(Array.isArray(o.lib)&&(o.t||0)>(S.t||0)){S=fill(o);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}who();show();toast('Loaded your data file.');fsUi('on',h.name);return}}catch(e){}}
+ fsUi('on',h.name);fsWrite()}
+const pickTypes=[{description:'The Loom data',accept:{'application/json':['.json']}}];
+$('#fsNew').onclick=async()=>{try{const h=await showSaveFilePicker({suggestedName:'the-loom-data.json',types:pickTypes});fsUse(h,false);toast('Data file created. Changes save there now.')}catch(e){}};
+$('#fsOpen').onclick=async()=>{try{const[h]=await showOpenFilePicker({types:pickTypes});if((await h.requestPermission({mode:'readwrite'}))!=='granted')return;
+ let o=null;try{o=JSON.parse(await (await h.getFile()).text())}catch(e){}
+ if(o&&Array.isArray(o.lib)){confirmBox('Load the moves, rules and training from this file? What is in The Loom now is replaced.','Load file',()=>{S=fill(o);save();who();show();fsUse(h,false);toast('Loaded your data file.')})}else{toast('That file isn’t Loom data. Pick another or create a new one.')}}catch(e){}};
+$('#fsRe').onclick=async()=>{try{const h=await idbGet('file');if(h&&(await h.requestPermission({mode:'readwrite'}))==='granted')fsUse(h,true)}catch(e){toast('Couldn’t reach the file. Pick it again with Use an existing file.')}};
+$('#fsOff').onclick=async()=>{FH=null;await idbDel('file').catch(()=>{});fsLast=null;fsUi('none');toast('No longer saving to the file. The file itself stays where it is.')};
+(async()=>{fsUi('none');if(!fsOK)return;try{const h=await idbGet('file');if(!h)return;const p=await h.queryPermission({mode:'readwrite'});if(p==='granted')fsUse(h,true);else{fsUi('re',h.name);toast('Go to Settings and press Reconnect file to keep saving to your data file.')}}catch(e){}})();
+/* ---------- install as an app ---------- */
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('#installBtn').hidden=false});
+$('#installBtn').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('#installBtn').hidden=true};
+window.addEventListener('appinstalled',()=>{$('#installBtn').hidden=true});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{try{if(!window.claude||!window.claude.use)return;const user=await window.claude.use('user');const db=await window.claude.use('db');if(!db||!user)return;
+ const id=await user.id();if(!id)return;DB={db,id};
+ try{const snap=await db.doc('data/users/'+id+'/loom').get();if(snap.exists){const d=snap.data();if(d&&d.t>(S.t||0)){S=fill(JSON.parse(d.json));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}who();show()}}else if(S.t)pushDb()}catch(e){}
+ boardState='loading';rBoard();const slow=setTimeout(()=>{if(boardState==='loading'){boardState='slow';rBoard()}},10000);
+ db.collection('challenges').onSnapshot(s=>{clearTimeout(slow);BOARD=s.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data()));boardState='on';rBoard()},()=>{clearTimeout(slow);boardState='slow';rBoard()});
+ if(location.hash.slice(1)==='challenges')rChal()}catch(e){}})();
+}
+</script>
+</body>
+</html>
