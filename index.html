@@ -26,6 +26,7 @@
 :root[data-pal=kuchi]{--bg:light-dark(#edf0ee,#101618);--sf:light-dark(#fafbfa,#182124);--sf2:light-dark(#dde4e2,#223034);--ink:light-dark(#142022,#ecebe6);--mut:light-dark(#4f5f61,#aab4b4);--cu:light-dark(#1b746d,#4fb3aa);--gold:light-dark(#62615a,#cfc9bb);--tq:light-dark(#a8412a,#e8866b);--line:light-dark(#cdd7d5,#2b3a3e);--onc:light-dark(#f9fcfb,#0c1213);--em:light-dark(#c24a31,#d0583f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0}
@@ -455,7 +456,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
    Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
    Edit the welcome screen and Help texts here, only between the ` ` quotes.
    ===================================================================== */
-const APP_VERSION='1.4';
+const APP_VERSION='1.4.1';
 const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
 const TEXTS={
 el:{
