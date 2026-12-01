@@ -144,6 +144,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 .tl i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:0}
 .blk.on{outline:2px solid var(--em);outline-offset:2px}
 .cbar{display:flex;gap:8px;flex-wrap:wrap}
+.bcr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center}
+@media(max-width:520px){.bcr{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:6px;border-top:1px solid var(--line)}}
 .stage.focus #cCombo{display:flex;flex-direction:column;justify-content:space-evenly}
 .stage.focus #cCombo.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;column-gap:24px}
 .stage.focus #cCombo.two .row{border-top:0}
@@ -170,6 +172,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 
 <main>
 <section id="practice">
+  <div id="progTop"></div>
   <div class="prac">
     <div class="col">
       <div class="loom">
@@ -178,6 +181,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
       </div>
       <div class="acts">
         <button class="btn pri big" id="rnd">Randomize</button>
+        <button class="btn" id="build">Build</button>
         <button class="btn" id="fav">Save to training</button>
         <button class="btn" id="dis">Not for me</button>
         <button class="btn" id="nogo">Doesn't work</button>
@@ -257,8 +261,12 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
   <div class="two">
     <div>
       <h2>Training</h2>
-      <p class="note">Combos you want to practise. Run them as a program and the timer goes through them in order.</p>
-      <div class="acts" style="margin:12px 0"><button class="btn pri" id="runFav">Run as program</button></div>
+      <p class="note">Your own combos. Build new ones, practise one, or tick a few and the timer switches between them.</p>
+      <div class="acts" style="margin:12px 0"><button class="btn pri" id="newCombo">New combo</button></div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="acts" style="align-items:end"><label class="f" style="flex:1 1 150px">Order<select id="selOrder"><option value="order">In order</option><option value="shuffle">Shuffled</option></select></label><button class="btn pri" id="runSel">Practice selected</button><button class="btn" id="runFav">Practice all</button></div>
+        <p class="note" id="selCount" style="margin:8px 0 0">Tick the combos you want to practise together.</p>
+      </div>
       <div class="list" id="favList"></div>
     </div>
     <div>
@@ -409,8 +417,10 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
       <h3>Backup</h3>
       <p class="note">Your library, rules, training and challenges are saved automatically. Keep a backup file or move everything to another device.</p>
       <p id="lastBk" style="font-weight:500;margin:0 0 10px"></p>
+      <div class="acts" style="margin-bottom:8px"><button class="btn pri" id="sendDev">Send to my other device</button></div>
+      <p class="note" style="margin:0 0 10px">Sends your data as a file through Messenger, Viber, email or Drive. On the other device, open The Loom and press Load backup with that file. It replaces what is there.</p>
       <div class="acts"><button class="btn" id="exp">Download backup</button><button class="btn" id="expCopy">Copy backup</button><label class="btn" for="impF">Load backup</label></div>
-      <input type="file" id="impF" accept="application/json,.json" hidden>
+      <input type="file" id="impF" accept="application/json,.json,text/plain,.txt" hidden>
       <h3 style="margin-top:22px">Start over</h3>
       <div class="acts"><button class="btn bad" id="resetLib">Restore original moves and rules</button></div>
       <p class="note" id="verLine" style="margin-top:18px"></p>
@@ -445,7 +455,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
    Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
    Edit the welcome screen and Help texts here, only between the ` ` quotes.
    ===================================================================== */
-const APP_VERSION='1.2';
+const APP_VERSION='1.4';
 const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
 const TEXTS={
 el:{
@@ -463,6 +473,7 @@ el:{
  help:[
   [`Practice`,[
    `<b>Randomize:</b> σου δίνει έναν συνδυασμό, μία κίνηση από κάθε κατηγορία που έχεις επιλέξει. Διαλέγεις πόσα layers, από ποιες κατηγορίες και το επίπεδο δυσκολίας.`,
+   `<b>Build:</b> φτιάχνεις εσύ τον συνδυασμό, διαλέγοντας κίνηση για κάθε layer.`,
    `<b>Κλείδωμα</b> {LOCK}: κρατάει μια κίνηση όταν ξαναπατάς Randomize. Το βελάκι {RE} αλλάζει μόνο αυτό το layer.`,
    `<b>Χρόνοι:</b> κάθε κίνηση έχει τους χρόνους που έχει οριστεί να κρατάει στη <b>Library</b>. Στο Practice μπορείς να τους αλλάξεις μόνο για τον συγκεκριμένο συνδυασμό (¼, ½, 1… 8). Για να αλλάξουν μόνιμα, άλλαξέ τους στη Library.`,
    `<b>Save to training:</b> σώζει τον συνδυασμό για εξάσκηση.`,
@@ -474,7 +485,7 @@ el:{
    `<b>Μουσική και tempo:</b> φόρτωσε τραγούδι από τη συσκευή σου και το εργαλείο βρίσκει μόνο του το BPM. Αλλιώς πάτα <b>Tap tempo</b> στον ρυθμό, ή <b>Listen</b> για να ακούσει τη μουσική από το μικρόφωνο. <b>This is the 1:</b> πάτα το πάνω σε ένα 1 και το μέτρημα στρώνει.`,
    `<b>Full screen / Stage view:</b> ο συνδυασμός σε μεγάλα γράμματα, για να τον βλέπεις από απόσταση.`]],
   [`Library`,[`Όλες οι κινήσεις. Αλλάζεις χρόνους, επίπεδο και παραλλαγές, προσθέτεις δικές σου, και τις μοιράζεσαι με <b>Share moves</b>.`]],
-  [`Saved`,[`Οι συνδυασμοί σου για εξάσκηση. Το <b>Run as program</b> τους παίζει με τη σειρά, με τον timer.`]],
+  [`Training`,[`Οι δικοί σου συνδυασμοί. Με <b>New combo</b> φτιάχνεις καινούργιο, με <b>Edit</b> τον αλλάζεις.`,`<b>Practice this:</b> δουλεύεις έναν συγκεκριμένο συνδυασμό, χωρίς να αλλάζει.`,`<b>Practice selected:</b> τσεκάρεις όσους θες και ο timer τους εναλλάσσει, με τη σειρά ή ανακατεμένα.`,`Για να γυρίσεις στους τυχαίους, πάτα <b>Back to random</b> πάνω-πάνω στο Practice, ή απλώς <b>Randomize</b>.`]],
   [`Rules`,[`Ποιες κινήσεις δεν μπαίνουν μαζί. Ανοίγεις, κλείνεις ή προσθέτεις κανόνες.`,`<b>Share rules:</b> στέλνεις τους κανόνες σου στις άλλες με κωδικό. Με <b>Add rules from a code</b> προστίθενται στους δικούς τους, χωρίς να σβηστεί τίποτα.`]],
   [`Challenges`,[`Μαζεύεις συνδυασμούς σε ένα challenge και το στέλνεις στις άλλες με κωδικό. Αν περιέχει δικές σου κινήσεις, τους προτείνει να τις προσθέσουν.`]],
   [`Choreography`,[
@@ -484,7 +495,7 @@ el:{
    `<b>Πού κοιτάς:</b> σε κάθε μπλοκ διαλέγεις front, 3/4, showgirl, πλάι ή πλάτη, δεξιά ή αριστερά.`,
    `Πρόβα με αργό παίξιμο, επανάληψη μπλοκ και full screen.`,
    `Το τραγούδι μένει στη συσκευή. Όταν στέλνεις χορογραφία, η άλλη φορτώνει το δικό της αντίγραφο.`]],
-  [`Settings`,[`Όνομα και ομάδα, χρώματα, backup, τραγούδια που έχεις σώσει, και εγκατάσταση σαν εφαρμογή.`]],
+  [`Settings`,[`Όνομα και ομάδα, χρώματα, backup, τραγούδια που έχεις σώσει, και εγκατάσταση σαν εφαρμογή.`,`<b>Send to my other device:</b> στέλνεις τα δεδομένα σου σαν αρχείο (Messenger, Viber, email, Drive) και στην άλλη συσκευή πατάς <b>Load backup</b> με αυτό το αρχείο. Αντικαθιστά ό,τι υπάρχει εκεί.`]],
   [`Σημαντικό: τα δεδομένα σου`,[`Όλα μένουν <b>μόνο σε αυτή τη συσκευή</b>. Κάνε <b>Download backup</b> στα Settings πού και πού, ειδικά πριν αλλάξεις κινητό. Αν δεις κάτι παράξενο μετά από ενημέρωση, κλείσε εντελώς την εφαρμογή και άνοιξέ τη ξανά.`]]],
  showWelcome:`Δες ξανά την οθόνη καλωσορίσματος`,
  close:`Κλείσιμο`,
@@ -505,6 +516,7 @@ en:{
  help:[
   [`Practice`,[
    `<b>Randomize:</b> gives you a combo, one move from each category you've picked. Choose how many layers, which categories and the difficulty level.`,
+   `<b>Build:</b> make the combo yourself, picking a move for each layer.`,
    `<b>Lock</b> {LOCK}: keeps a move when you randomize again. The arrows {RE} change just that layer.`,
    `<b>Counts:</b> each move has the counts set for it in the <b>Library</b>. In Practice you can change them for this combo only (¼, ½, 1… 8). To change them for good, change them in the Library.`,
    `<b>Save to training:</b> keeps the combo for practice.`,
@@ -516,7 +528,7 @@ en:{
    `<b>Music and tempo:</b> load a song from your device and The Loom finds its BPM. Or press <b>Tap tempo</b> to the beat, or <b>Listen</b> to hear the music through the microphone. <b>This is the 1:</b> press it on a 1 and the count lines up.`,
    `<b>Full screen / Stage view:</b> the combo in big letters, to see it from across the room.`]],
   [`Library`,[`All the moves. Change counts, levels and variations, add your own, and share them with <b>Share moves</b>.`]],
-  [`Saved`,[`Your combos for practice. <b>Run as program</b> plays them in order with the timer.`]],
+  [`Training`,[`Your own combos. <b>New combo</b> makes a new one, <b>Edit</b> changes it.`,`<b>Practice this:</b> work on one combo, without it changing.`,`<b>Practice selected:</b> tick the ones you want and the timer switches between them, in order or shuffled.`,`To go back to random combos, press <b>Back to random</b> at the top of Practice, or just <b>Randomize</b>.`]],
   [`Rules`,[`Which moves don't go together. Turn rules on or off, or add your own.`,`<b>Share rules:</b> send your rules to the others with a code. With <b>Add rules from a code</b> they're added to theirs, and nothing is deleted.`]],
   [`Challenges`,[`Put combos together in a challenge and send it to the others with a code. If it has moves of your own, they're offered to add them.`]],
   [`Choreography`,[
@@ -526,7 +538,7 @@ en:{
    `<b>Facing:</b> for each block choose front, 3/4, showgirl, side or back, right or left.`,
    `Rehearse with slower playback, looped blocks and full screen.`,
    `The song stays on your device. When you share a choreography, the others load their own copy.`]],
-  [`Settings`,[`Name and team, colours, backup, saved songs, and installing as an app.`]],
+  [`Settings`,[`Name and team, colours, backup, saved songs, and installing as an app.`,`<b>Send to my other device:</b> send your data as a file (Messenger, Viber, email, Drive), then on the other device press <b>Load backup</b> with that file. It replaces what is there.`]],
   [`Important: your data`,[`Everything stays <b>only on this device</b>. Use <b>Download backup</b> in Settings now and then, especially before changing phones. If something looks odd after an update, close the app completely and open it again.`]]],
  showWelcome:`See the welcome screen again`,
  close:`Close`,
@@ -694,7 +706,7 @@ const cntSel=(i,c)=>'<select class="cnt" data-cnt="'+i+'" aria-label="Counts for
 function sel2txt(sel){const p=[];(sel.cats||[]).forEach(c=>p.push('any '+(CAT[c]?CAT[c].name:c)+' move'));(sel.ids||[]).forEach(i=>{const m=mv(i);p.push(m?m.name:i)});let t=p.join(', ');if((sel.except||[]).length)t+=' (except '+sel.except.map(i=>mv(i)?mv(i).name:i).join(', ')+')';return t}
 
 /* ---------- tabs ---------- */
-const TABS=[['practice','Practice'],['library','Library'],['saved','Saved'],['rules','Rules'],['challenges','Challenges'],['chor','Choreography'],['prefs','Settings']];
+const TABS=[['practice','Practice'],['library','Library'],['saved','Training'],['rules','Rules'],['challenges','Challenges'],['chor','Choreography'],['prefs','Settings']];
 const navHtml=TABS.map(([id,n])=>'<a href="#'+id+'" data-t="'+id+'">'+n+'</a>').join('');
 $('#tabs').innerHTML=navHtml;$('#bnav').innerHTML=navHtml;
 function show(){if(typeof applyPal==='function')applyPal(S.set.pal);let t=location.hash.slice(1);if(!TABS.some(x=>x[0]===t))t='practice';
@@ -736,7 +748,7 @@ function newCombo(keep){const body=keep.filter(l=>!isEx(l)),n=+S.set.inter||0,ni
  if(ni>0&&!body.length&&sinceImp>=ni){sinceImp=0;return IMPROV()}
  if(n>0&&!body.length&&sinceInter>=n){sinceInter=0;const r=interlude(keep.find(isEx));if(r)return r}
  return build(keep)}
-function randomize(){const keep=(S.cur||[]).filter(l=>l.lock);apply(newCombo(keep))}
+function randomize(){if(T.prog){T.prog=null;T.next=null;toast('Back to random combos.');setTimeout(rTimer,0)}const keep=(S.cur||[]).filter(l=>l.lock);apply(newCombo(keep))}
 $('#rnd').onclick=randomize;
 $('#combo').addEventListener('change',e=>{const s=e.target.closest('[data-cnt]');if(s){const L=S.cur[+s.dataset.cnt];if(L){L.c=+s.value;save()}}});
 $('#combo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -774,7 +786,7 @@ const songOn=()=>T.link&&T.hasSong&&!aud().paused;
 function sbNow(){if(songOn())return(aud().currentTime-T.off)/(beatMs()/1000)-T.shift;if(T.run)return(performance.now()-T.anchor)/beatMs();return T.pausedSb??0}
 const bpmTxt=()=>(Math.round(bpmNow()*10)/10)+' BPM';
 function beep(f,d,v){if(!S.set.beep||!T.ac)return;try{const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(v,T.ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,T.ac.currentTime+d);o.connect(g).connect(T.ac.destination);o.start();o.stop(T.ac.currentTime+d)}catch(e){}}
-function nextCombo(){if(T.prog){T.prog.i=(T.prog.i+1)%T.prog.list.length;return clone(T.prog.list[T.prog.i])}return newCombo([])}
+function nextCombo(){if(T.prog){const P=T.prog;if(P.list.length>1){P.i++;if(P.i>=P.list.length){P.i=0;if(P.shuffle){const last=P.list[P.list.length-1];P.list=shuffle(P.list);if(P.list[0]===last)P.list.push(P.list.shift())}}}return clone(P.list[P.i])}return newCombo([])}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const md=(a,n)=>((a%n)+n)%n;
 const FEMALE=/female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|hazel|serena|allison|ava|kate|melina|libby|sonia|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|ivy|catherine|paulina|monica|google uk english female|google us english/i;
@@ -786,7 +798,7 @@ function say(names,prefix){if(!window.speechSynthesis||!names.length)return;try{
 const vis=list=>S.set.expr===false?(list||[]).filter(l=>!isEx(l)):(list||[]);
 function announce(list){if(S.set.voice&&list)say(vis(list).map(l=>l.name),'Next: ')}
 if(window.speechSynthesis)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
-function change(){apply(T.next||nextCombo(),true);T.next=null;beep(880,.35,.35);if(T.prog)rTimer()}
+function change(){apply(T.next||nextCombo(),true);T.next=null;beep(880,.35,.35);if(T.prog)setTimeout(rTimer,0)}
 function tick(){const now=performance.now(),sb=sbNow(),warn=S.set.warn*1000;let left,len;
  if(S.set.mode==='counts'){const per=Math.max(1,S.set.eights)*8,seg=Math.floor(sb/per);len=per*beatMs();left=((seg+1)*per-sb)*beatMs();
   if(T.run){if(T.seg===null||seg<T.seg)T.seg=Math.max(0,seg);else if(seg>T.seg){T.seg=seg;change()}
@@ -803,9 +815,9 @@ function tick(){const now=performance.now(),sb=sbNow(),warn=S.set.warn*1000;let 
 function rTimer(){setTimeout(()=>typeof updBar==='function'&&updBar(),0);const p=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start timer');$('#go').textContent=p;$('#sGo').textContent=T.run?'Pause':(T.pausedSb!==null?'Resume':'Start');
  const showPlay=T.hasSong&&!T.run;$('#playGo').hidden=!showPlay;$('#sPlay').hidden=!showPlay;
  $('#linkNote').textContent=T.link&&T.hasSong?'Timer and song move together. Pausing one pauses the other.':'';
- $('#progBox').innerHTML=T.prog?'<div class="prog"><span>'+esc(T.prog.name)+' · '+(T.prog.i+1)+' of '+T.prog.list.length+'</span><button class="btn sm" id="progX">Stop program</button></div>':'';
+ $('#progBox').innerHTML='';$('#progTop').innerHTML=T.prog?'<div class="prog" style="margin-bottom:14px;border:1px solid var(--em)"><span>'+(T.prog.single?'Practising one combo: '+esc(T.prog.name):'Practising '+esc(T.prog.name)+' · '+(T.prog.i+1)+' of '+T.prog.list.length+(T.prog.shuffle?' · shuffled':''))+'</span><button class="btn sm pri" id="progX">Back to random</button></div>':'';
  $('#sProg').textContent=T.prog?T.prog.name+' · '+(T.prog.i+1)+' of '+T.prog.list.length:'';
- const x=$('#progX');if(x)x.onclick=()=>{T.prog=null;T.next=null;rTimer()};tick()}
+ const x=$('#progX');if(x)x.onclick=()=>{T.prog=null;T.next=null;randomize();rTimer();toast('Back to random combos.')};tick()}
 async function startTimer(){if(T.run)return;
  try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume&&T.ac.resume()}catch(e){}
  if(!S.cur.length)randomize();
@@ -832,6 +844,7 @@ $('#one').onclick=markOne;$('#sOne').onclick=markOne;
 $('#tmode').onchange=e=>{S.set.mode=e.target.value;T.left=null;T.seg=null;save();rSetup();tick()};
 $('#tval').onchange=e=>{const v=Math.round(+e.target.value)||0;if(S.set.mode==='sec')S.set.secs=Math.min(600,Math.max(5,v));else S.set.eights=Math.min(32,Math.max(1,v));T.left=null;T.seg=null;save();rSetup();tick()};
 $('#twarn').onchange=e=>{S.set.warn=Math.min(30,Math.max(0,Math.round(+e.target.value)||0));save();rSetup()};
+function startProg(name,list,o){o=o||{};if(!list.length){toast('Nothing to practise yet.');return}T.prog={name,list:clone(o.shuffle?shuffle(list):list),i:0,shuffle:!!o.shuffle,single:list.length===1};T.next=null;apply(clone(T.prog.list[0]),true);T.left=null;T.seg=null;location.hash='practice';if(o.autostart&&!T.run)startTimer();else{if(T.run){T.len=intervalMs();T.end=performance.now()+T.len}rTimer()}}
 function runProgram(name,list){if(!list.length){toast('Nothing to run yet.');return}T.prog={name,list:clone(list),i:0};T.next=null;apply(clone(list[0]),true);T.left=null;T.seg=null;location.hash='practice';if(!T.run)startTimer();else{T.len=intervalMs();T.end=performance.now()+T.len;rTimer()}}
 function fitStage(){const st=$('#stage'),c=$('#sCombo');if(st.hidden||!st.classList.contains('focus'))return;c.classList.toggle('two',c.querySelectorAll('.row').length>5&&window.innerWidth>=700);let f=Math.min(130,Math.max(30,window.innerWidth/(c.classList.contains('two')?13:7)));c.style.setProperty('--fs',f+'px');
  for(let i=0;i<40&&f>16&&(st.scrollHeight>st.clientHeight+1||[...c.querySelectorAll('.mv')].some(m=>m.scrollWidth>m.clientWidth+1));i++){f*=.93;c.style.setProperty('--fs',f+'px')}}
@@ -966,13 +979,37 @@ function editMove(id){const m=id?mv(id):{id:'',cat:$('#lcat').value||'head',name
 
 /* ---------- saved ---------- */
 function comboCard(list,btns){list=vis(list);return'<div class="item"><div><div class="t">'+list.map(l=>esc(l.name)).join(' + ')+'</div><div class="pills">'+list.map(l=>'<span class="pill" style="--c:'+(CAT[l.cat]?CAT[l.cat].c:'#999')+'">'+esc(CAT[l.cat]?CAT[l.cat].name:l.cat)+(l.vars&&l.vars.length?': '+esc(l.vars.join(', ')):'')+'</span>').join('')+'</div>'+(list[0]&&list[0].d?'<div class="m" style="margin-top:4px">'+diffLabel(list)+'</div>':'')+'</div><div class="b">'+btns+'</div></div>'}
-function rSaved(){$('#favList').innerHTML=S.favs.length?S.favs.map(f=>comboCard(f.layers,'<button class="btn sm" data-play="'+f.id+'">Practise</button><button class="btn sm bad" data-unfav="'+f.id+'">Remove</button>')).join(''):'<p class="note">Nothing yet. Press "Save to training" on a combo you like.</p>';
+const SEL=new Set();
+function favCard(f){const list=vis(f.layers);return'<div class="item"><div><label class="sw" style="align-items:start"><input type="checkbox" data-sel="'+esc(f.id)+'"'+(SEL.has(f.id)?' checked':'')+'><span><span class="t">'+esc(f.name||list.map(l=>l.name).join(' + '))+'</span>'+(f.name?'<br><span class="m">'+esc(list.map(l=>l.name).join(' + '))+'</span>':'')+'</span></label><div class="pills" style="margin-left:32px">'+list.map(l=>'<span class="pill" style="--c:'+(CAT[l.cat]?CAT[l.cat].c:'#999')+'">'+esc(CAT[l.cat]?CAT[l.cat].name:l.cat)+(l.vars&&l.vars.length?': '+esc(l.vars.join(', ')):'')+(l.c?' · '+esc(cLabel(l.c)):'')+'</span>').join('')+'</div></div><div class="b"><button class="btn sm" data-play="'+esc(f.id)+'">Practice this</button><button class="btn sm" data-fedit="'+esc(f.id)+'">Edit</button><button class="btn sm bad" data-unfav="'+esc(f.id)+'">Remove</button></div></div>'}
+function selInfo(){[...SEL].forEach(id=>{if(!S.favs.some(f=>f.id===id))SEL.delete(id)});$('#selCount').textContent=SEL.size?SEL.size+' selected':'Tick the combos you want to practise together.'}
+function rSaved(){$('#favList').innerHTML=S.favs.length?S.favs.map(favCard).join(''):'<p class="note">Nothing yet. Press New combo, or Save to training on a combo you like.</p>';selInfo();
  $('#disList').innerHTML=S.dislikes.length?S.dislikes.map((d,i)=>comboCard(d.layers,'<button class="btn sm" data-undis="'+i+'">Allow again</button>')).join(''):'<p class="note">Nothing here.</p>'}
 $('#saved').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.play){const f=S.favs.find(x=>x.id===b.dataset.play);if(f){T.prog=null;apply(clone(f.layers));location.hash='practice'}}
- if(b.dataset.unfav){S.favs=S.favs.filter(x=>x.id!==b.dataset.unfav);save();rSaved()}
+ if(b.dataset.play){const f=S.favs.find(x=>x.id===b.dataset.play);if(f)startProg(f.name||f.layers.map(l=>l.name).join(' + '),[f.layers])}
+ if(b.dataset.fedit){const f=S.favs.find(x=>x.id===b.dataset.fedit);if(f)buildCombo({layers:f.layers,name:f.name,withName:true,title:'Edit combo',onSave:(list,name)=>{f.layers=list;f.name=name;save();rSaved();toast('Combo saved.')}})}
+ if(b.dataset.unfav){SEL.delete(b.dataset.unfav);S.favs=S.favs.filter(x=>x.id!==b.dataset.unfav);save();rSaved()}
  if(b.dataset.undis){S.dislikes.splice(+b.dataset.undis,1);save();rSaved()}});
-$('#runFav').onclick=()=>runProgram('Training',S.favs.map(f=>f.layers));
+$('#saved').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;if(c.checked)SEL.add(c.dataset.sel);else SEL.delete(c.dataset.sel);selInfo()});
+$('#runFav').onclick=()=>startProg('all your Training combos',S.favs.map(f=>f.layers),{shuffle:$('#selOrder').value==='shuffle'});
+$('#runSel').onclick=()=>{const fs=S.favs.filter(f=>SEL.has(f.id));if(!fs.length){toast('Tick at least one combo first.');return}startProg(fs.length===1?(fs[0].name||fs[0].layers.map(l=>l.name).join(' + ')):fs.length+' combos from Training',fs.map(f=>f.layers),{shuffle:$('#selOrder').value==='shuffle'})};
+$('#newCombo').onclick=()=>buildCombo({layers:[],withName:true,title:'New combo',onSave:(list,name)=>{S.favs.unshift({id:uid(),layers:list,name,t:Date.now()});save();rSaved();toast('Combo added to Training.')}});
+$('#build').onclick=()=>buildCombo({layers:isImp(S.cur)?[]:S.cur,withName:false,title:'Build a combo',onSave:list=>{if(T.prog){T.prog=null;T.next=null}apply(list);rTimer();toast('Your combo is ready. Save to training to keep it.')}});
+/* combo builder */
+function buildCombo(o){let BL=clone(o.layers||[]).filter(l=>!l.improv).map(l=>{delete l.lock;return l}),warned=false;
+ const row=c=>{const L=BL.find(l=>l.cat===c.id),ms=S.lib.filter(m=>m.cat===c.id),m=L&&mv(L.id),extra=L&&!m?'<option value="'+esc(L.id)+'" selected>'+esc(L.name)+'</option>':'';
+  return'<div class="bcr"><span class="cat" style="--c:'+c.c+'">'+c.name+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><select data-bc="'+c.id+'" style="flex:1 1 150px"><option value="">—</option>'+extra+ms.map(x=>'<option value="'+esc(x.id)+'"'+(L&&L.id===x.id?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>'+
+  (L&&m&&!/path|wrist/.test(m.kind||'')?(m.v||[]).map((g,gi)=>'<select data-bv="'+c.id+'|'+gi+'" style="flex:1 1 110px">'+g.map(x=>'<option'+(L.vars[gi]===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>').join(''):L&&L.vars.length?'<span class="note" style="align-self:center">'+esc(L.vars.join(' · '))+'</span>':'')+
+  (L&&c.id!=='expression'?'<select data-bn="'+c.id+'" style="flex:0 1 110px" aria-label="Counts">'+[...new Set([...COUNTS,+L.c||1])].sort((a,b)=>a-b).map(v=>'<option value="'+v+'"'+(v===+L.c?' selected':'')+'>'+cLabel(v)+'</option>').join('')+'</select>':'')+'</div></div>'};
+ const draw=()=>{$('#bcRows').innerHTML=CATS.map(row).join('');$('#bcWarn').textContent='';warned=false};
+ modal('<h3>'+esc(o.title)+'</h3>'+(o.withName?'<label class="f">Name (optional)<input id="bcName" maxlength="60" value="'+esc(o.name||'')+'" placeholder="Maya with flutter"></label>':'')+'<p class="note" style="margin:8px 0">Pick a move for each layer you want. Leave the rest empty.</p><div class="list" id="bcRows" style="gap:6px"></div><p id="bcWarn" style="color:var(--bad);margin:10px 0 0"></p><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="bcOk">Save</button></div>',()=>{
+  draw();const box=$('#bcRows');
+  box.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+   if(d.bc){BL=BL.filter(l=>l.cat!==d.bc);const m=mv(t.value);if(m){const L=makeLayer(m);if(!/path|wrist/.test(m.kind||''))L.vars=(m.v||[]).filter(g=>g.length).map(g=>g[0]);BL.push(L);BL=order(BL)}draw()}
+   if(d.bv){const[cat,gi]=d.bv.split('|'),L=BL.find(l=>l.cat===cat);if(L)L.vars[+gi]=t.value;warned=false;$('#bcWarn').textContent=''}
+   if(d.bn){const L=BL.find(l=>l.cat===d.bn);if(L)L.c=+t.value}});
+  $('#bcOk').onclick=()=>{if(!BL.some(l=>!isEx(l))){$('#bcWarn').textContent='Pick at least one move.';return}
+   if(!warned){for(let i=0;i<BL.length;i++)for(let j=i+1;j<BL.length;j++){const r=clash(BL[i],BL[j]);if(r){warned=true;$('#bcWarn').textContent=BL[i].name+' and '+BL[j].name+' usually don\u2019t go together'+(r.why?' ('+r.why+')':'')+'. Press Save again to keep it anyway.';return}}}
+   const name=o.withName?$('#bcName').value.trim():'';closeModal();o.onSave(order(BL),name)}})}
 
 /* ---------- rules ---------- */
 function ruleOpts(){return'<optgroup label="Whole category">'+CATS.map(c=>'<option value="c:'+c.id+'">Any '+c.name+' move</option>').join('')+'</optgroup>'+CATS.map(c=>'<optgroup label="'+c.name+'">'+S.lib.filter(m=>m.cat===c.id).map(m=>'<option value="m:'+esc(m.id)+'">'+esc(m.name)+'</option>').join('')+'</optgroup>').join('')}
@@ -1062,6 +1099,10 @@ $('#exp').onclick=async()=>{const data=JSON.stringify(S,null,1);let dl=null;try{
  if(dl){try{await dl.save({filename:'the-loom-backup.json',data});markBackup();return}catch(e){}}
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='the-loom-backup.json';document.body.appendChild(a);a.click();a.remove();toast('Backup downloaded.');markBackup()}catch(e){copyText(data,'Backup')}};
 $('#expCopy').onclick=()=>{copyText(JSON.stringify(S),'Backup');markBackup()};
+$('#sendDev').onclick=async()=>{const d=new Date(),name='the-loom-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.txt';
+ let file=null;try{file=new File([JSON.stringify(S)],name,{type:'text/plain'})}catch(e){}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'The Loom backup'});markBackup();toast('Sent. On the other device, press Load backup and pick this file.')}catch(e){if(e&&e.name!=='AbortError')toast('Sharing didn\u2019t work here. Use Download backup instead.')}return}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(file||new Blob([JSON.stringify(S)],{type:'text/plain'}));a.download=name;document.body.appendChild(a);a.click();a.remove();markBackup();toast('This browser can\u2019t share files, so the backup was downloaded. Send that file to your other device.')}catch(e){copyText(JSON.stringify(S),'Backup')}};
 $('#impF').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let o;try{o=JSON.parse(t);if(!Array.isArray(o.lib))throw 0}catch(x){toast('That file isn’t a Loom backup.');return}
  confirmBox('Replace everything here with this backup?','Replace',()=>{S=fill(o);save();who();show();toast('Backup loaded.')})});e.target.value=''};
 $('#resetLib').onclick=()=>confirmBox('Bring back the original moves and rules? Moves and rules you added or changed will be lost. Training and challenges stay.','Restore',()=>{S.lib=clone(DEF_LIB);S.rules=clone(DEF_RULES);save();toast('Original moves and rules restored.')});
