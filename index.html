@@ -145,6 +145,9 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
 .tl i{position:absolute;top:0;bottom:0;width:3px;background:var(--ink);left:0}
 .blk.on{outline:2px solid var(--em);outline-offset:2px}
 .cbar{display:flex;gap:8px;flex-wrap:wrap}
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.ltabs .chip{white-space:nowrap;flex:none}
+@media(max-width:700px){.ltabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-inline:-4px;padding-inline:4px;scrollbar-width:thin}}
 .bcr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center}
 @media(max-width:520px){.bcr{grid-template-columns:minmax(0,1fr);gap:4px;padding-top:6px;border-top:1px solid var(--line)}}
 .stage.focus #cCombo{display:flex;flex-direction:column;justify-content:space-evenly}
@@ -250,11 +253,12 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
   <p class="note">Every move the randomizer can use. Tap a move to change its counts, level or variations.</p>
   <div class="bar2">
     <label class="f">Search<input id="lq" type="search"></label>
-    <label class="f">Category<select id="lcat"></select></label>
+    <select id="lcat" hidden aria-hidden="true"></select>
     <button class="btn pri" id="addMove">Add move</button>
     <button class="btn" id="shareMoves">Share moves</button>
     <button class="btn" id="getMoves">Add moves from a code</button>
   </div>
+  <div class="ltabs" id="libTabs" role="tablist" aria-label="Categories"></div>
   <div id="libList"></div>
 </section>
 
@@ -458,7 +462,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
    Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
    Edit the welcome screen and Help texts here, only between the ` ` quotes.
    ===================================================================== */
-const APP_VERSION='1.5';
+const APP_VERSION='1.6';
 const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
 const TEXTS={
 el:{
@@ -487,7 +491,7 @@ el:{
    `<b>Improvise:</b> ελεύθερος χορός, χωρίς συγκεκριμένες κινήσεις και χωρίς συγκεκριμένη έκφραση.`,
    `<b>Μουσική και tempo:</b> φόρτωσε τραγούδι από τη συσκευή σου και το εργαλείο βρίσκει μόνο του το BPM. Αλλιώς πάτα <b>Tap tempo</b> στον ρυθμό, ή <b>Listen</b> για να ακούσει τη μουσική από το μικρόφωνο. <b>This is the 1:</b> πάτα το πάνω σε ένα 1 και το μέτρημα στρώνει.`,
    `<b>Full screen / Stage view:</b> ο συνδυασμός σε μεγάλα γράμματα, για να τον βλέπεις από απόσταση.`]],
-  [`Library`,[`Όλες οι κινήσεις. Αλλάζεις χρόνους, επίπεδο και παραλλαγές, προσθέτεις δικές σου, και τις μοιράζεσαι με <b>Share moves</b>.`]],
+  [`Library`,[`Όλες οι κινήσεις. Με τα κουμπιά πάνω-πάνω βλέπεις μόνο μία κατηγορία, ή όλες μαζί με το <b>All</b>. Αλλάζεις χρόνους, επίπεδο και παραλλαγές, προσθέτεις δικές σου, και τις μοιράζεσαι με <b>Share moves</b>.`]],
   [`Training`,[`Οι δικοί σου συνδυασμοί. Με <b>New combo</b> φτιάχνεις καινούργιο, με <b>Edit</b> τον αλλάζεις.`,`<b>Practice this:</b> δουλεύεις έναν συγκεκριμένο συνδυασμό, χωρίς να αλλάζει.`,`<b>Practice selected:</b> τσεκάρεις όσους θες και ο timer τους εναλλάσσει, με τη σειρά ή ανακατεμένα.`,`Για να γυρίσεις στους τυχαίους, πάτα <b>Back to random</b> πάνω-πάνω στο Practice, ή απλώς <b>Randomize</b>.`]],
   [`Rules`,[`Ποιες κινήσεις δεν μπαίνουν μαζί. Ανοίγεις, κλείνεις ή προσθέτεις κανόνες.`,`<b>Share rules:</b> στέλνεις τους κανόνες σου στις άλλες με κωδικό. Με <b>Add rules from a code</b> προστίθενται στους δικούς τους, χωρίς να σβηστεί τίποτα.`]],
   [`Challenges`,[`Μαζεύεις συνδυασμούς σε ένα challenge και το στέλνεις στις άλλες με κωδικό. Αν περιέχει δικές σου κινήσεις, τους προτείνει να τις προσθέσουν.`]],
@@ -530,7 +534,7 @@ en:{
    `<b>Improvise:</b> free dancing, with no set moves and no set expression.`,
    `<b>Music and tempo:</b> load a song from your device and The Loom finds its BPM. Or press <b>Tap tempo</b> to the beat, or <b>Listen</b> to hear the music through the microphone. <b>This is the 1:</b> press it on a 1 and the count lines up.`,
    `<b>Full screen / Stage view:</b> the combo in big letters, to see it from across the room.`]],
-  [`Library`,[`All the moves. Change counts, levels and variations, add your own, and share them with <b>Share moves</b>.`]],
+  [`Library`,[`All the moves. The buttons at the top show one category, or all of them with <b>All</b>. Change counts, levels and variations, add your own, and share them with <b>Share moves</b>.`]],
   [`Training`,[`Your own combos. <b>New combo</b> makes a new one, <b>Edit</b> changes it.`,`<b>Practice this:</b> work on one combo, without it changing.`,`<b>Practice selected:</b> tick the ones you want and the timer switches between them, in order or shuffled.`,`To go back to random combos, press <b>Back to random</b> at the top of Practice, or just <b>Randomize</b>.`]],
   [`Rules`,[`Which moves don't go together. Turn rules on or off, or add your own.`,`<b>Share rules:</b> send your rules to the others with a code. With <b>Add rules from a code</b> they're added to theirs, and nothing is deleted.`]],
   [`Challenges`,[`Put combos together in a challenge and send it to the others with a code. If it has moves of your own, they're offered to add them.`]],
@@ -957,7 +961,9 @@ aud().addEventListener('seeked',()=>{T.seg=null;T.next=null;tick()});
 $('#lcat').innerHTML='<option value="">All categories</option>'+CATS.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('');
 $('#lq').oninput=rLib;$('#lcat').onchange=rLib;
 const KINDS={move:'Arm move',wrist:'Wrist (done in a position)',pos:'Position',path:'Pathway'};
-function rLib(){const q=$('#lq').value.trim().toLowerCase(),fc=$('#lcat').value;
+function rLibTabs(){const fc=$('#lcat').value;$('#libTabs').innerHTML='<button class="chip" style="--c:var(--cu)" data-lt="" aria-pressed="'+(!fc)+'">All <span class="note">'+S.lib.length+'</span></button>'+CATS.map(c=>'<button class="chip" style="--c:'+c.c+'" data-lt="'+c.id+'" aria-pressed="'+(fc===c.id)+'"><i></i>'+c.name+' <span class="note">'+S.lib.filter(m=>m.cat===c.id).length+'</span></button>').join('')}
+$('#libTabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(!b)return;$('#lcat').value=b.dataset.lt;rLib();b.scrollIntoView({block:'nearest',inline:'nearest'})});
+function rLib(){rLibTabs();const q=$('#lq').value.trim().toLowerCase(),fc=$('#lcat').value;
  $('#libList').innerHTML=CATS.filter(c=>!fc||c.id===fc).map(c=>{const ms=S.lib.filter(m=>m.cat===c.id&&(!q||m.name.toLowerCase().includes(q)));if(!ms.length)return'';
   return'<div class="ghead" style="--c:'+c.c+'"><i></i>'+c.name+' <span class="note">'+ms.length+'</span></div><div class="list">'+ms.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+(m.solo?' <span class="pill">solo</span>':'')+(m.inter?' <span class="pill">interlude</span>':'')+'</div><div class="m">'+[cLabel(m.c),levelName(m.d),m.kind?KINDS[m.kind]:'',m.note].filter(Boolean).map(esc).join(' · ')+'</div>'+((m.v||[]).length?'<div class="pills">'+m.v.map(g=>'<span class="pill" style="--c:'+c.c+'">'+esc(g.join(' / '))+'</span>').join('')+'</div>':'')+'</div><div class="b"><button class="btn sm" data-edit="'+esc(m.id)+'">Edit</button></div></div>').join('')+'</div>'}).join('')||'<p class="empty">No moves match.</p>'}
 $('#libList').addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)editMove(b.dataset.edit)});
