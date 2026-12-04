@@ -296,7 +296,8 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
   <div class="panel" style="margin-bottom:12px">
     <div class="bar2" style="margin:0">
       <label class="f">This<select id="ra"></select></label>
-      <label class="f">doesn't go with<select id="rb"></select></label>
+      <label class="f">doesn't go with<button type="button" class="btn" id="rbPick" style="text-align:left;justify-content:flex-start;max-width:340px;white-space:normal">Pick moves…</button></label>
+      <label class="f">Why <span class="note">(optional)</span><input id="rwhy" maxlength="120" placeholder="e.g. too much at once"></label>
       <button class="btn pri" id="addRule">Add rule</button>
     </div>
   </div>
@@ -462,7 +463,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--cu)}
    Γράφεις μόνο ανάμεσα στα εισαγωγικά ` `. Τα <b>…</b> κάνουν έντονα γράμματα.
    Edit the welcome screen and Help texts here, only between the ` ` quotes.
    ===================================================================== */
-const APP_VERSION='1.6';
+const APP_VERSION='1.7';
 const APP_DATE={el:'30 Νοεμβρίου 2026',en:'30 November 2026'};
 const TEXTS={
 el:{
@@ -1022,17 +1023,38 @@ function buildCombo(o){let BL=clone(o.layers||[]).filter(l=>!l.improv).map(l=>{d
 
 /* ---------- rules ---------- */
 function ruleOpts(){return'<optgroup label="Whole category">'+CATS.map(c=>'<option value="c:'+c.id+'">Any '+c.name+' move</option>').join('')+'</optgroup>'+CATS.map(c=>'<optgroup label="'+c.name+'">'+S.lib.filter(m=>m.cat===c.id).map(m=>'<option value="m:'+esc(m.id)+'">'+esc(m.name)+'</option>').join('')+'</optgroup>').join('')}
-function rRules(){$('#ra').innerHTML=ruleOpts();$('#rb').innerHTML=ruleOpts();
+function rRules(){const ra=$('#ra').value;$('#ra').innerHTML=ruleOpts();if(ra)$('#ra').value=ra;rbTxt();
  const solos=S.lib.filter(m=>m.solo);$('#soloList').innerHTML=solos.length?solos.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+'</div><div class="m">'+esc(CAT[m.cat]?CAT[m.cat].name:'')+'. Comes up in interludes, or when Layers is 1.</div></div><div class="b"><button class="btn sm" data-unsolo="'+esc(m.id)+'">Not solo</button></div></div>').join(''):'<p class="note">None. Mark a move as solo in the Library.</p>';
  const ints=S.lib.filter(m=>m.inter&&!m.solo);$('#interList').innerHTML=ints.length?ints.map(m=>'<div class="item"><div><div class="t">'+esc(m.name)+'</div><div class="m">'+esc(CAT[m.cat]?CAT[m.cat].name:'')+'</div></div><div class="b"><button class="btn sm" data-uninter="'+esc(m.id)+'">Remove</button></div></div>').join(''):'<p class="note">None. Mark moves as interlude moves in the Library.</p>';
- $('#ruleList').innerHTML=S.rules.map((r,i)=>'<div class="item"><div><label class="sw"><input type="checkbox" data-ron="'+i+'"'+(r.on?' checked':'')+'><span class="t">'+esc(sel2txt(r.a))+' ✕ '+esc(sel2txt(r.b))+'</span></label><div class="m" style="margin-left:32px">'+esc(r.why||'')+'</div></div><div class="b"><button class="btn sm bad" data-rdel="'+i+'">Delete</button></div></div>').join('')}
+ $('#ruleList').innerHTML=S.rules.map((r,i)=>'<div class="item"><div><label class="sw"><input type="checkbox" data-ron="'+i+'"'+(r.on?' checked':'')+'><span class="t">'+esc(sel2txt(r.a))+' ✕ '+esc(sel2txt(r.b))+'</span></label><div class="m" style="margin-left:32px">'+esc(r.why||'')+'</div></div><div class="b"><button class="btn sm" data-redit="'+i+'">Edit</button><button class="btn sm bad" data-rdel="'+i+'">Delete</button></div></div>').join('')}
 $('#rules').addEventListener('change',e=>{const c=e.target.closest('[data-ron]');if(c){S.rules[+c.dataset.ron].on=c.checked;save()}});
 $('#rules').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.rdel){S.rules.splice(+b.dataset.rdel,1);save();rRules()}
+ if(b.dataset.redit){const r=S.rules[+b.dataset.redit];pickSel(r.b,'Edit rule',sel2txt(r.a)+' doesn\u2019t go with:',r.why,(sel,why)=>{r.b=sel;r.why=why||r.why;save();rRules();toast('Rule updated.')})}
  if(b.dataset.uninter){const m=mv(b.dataset.uninter);if(m){m.inter=false;save();rRules()}}
  if(b.dataset.unsolo){const m=mv(b.dataset.unsolo);if(m){m.solo=false;save();rRules()}}});
 const toSel=v=>v.startsWith('c:')?{cats:[v.slice(2)]}:{ids:[v.slice(2)]};
-$('#addRule').onclick=()=>{const a=$('#ra').value,b=$('#rb').value;if(a===b){toast('Pick two different things.');return}S.rules.unshift({id:uid(),a:toSel(a),b:toSel(b),why:'Your rule',on:true,custom:true});save();rRules();toast('Rule added.')};
+let RB={cats:[],ids:[]};
+const selEmpty=sel=>!(sel.cats||[]).length&&!(sel.ids||[]).length;
+function rbTxt(){const b=$('#rbPick');if(b)b.textContent=selEmpty(RB)?'Pick moves…':sel2txt(RB)}
+/* checklist of categories and moves; onOk(sel,why) */
+function pickSel(cur,title,lead,why,onOk){const cs=new Set(cur.cats||[]),is=new Set(cur.ids||[]),hasWhy=why!==null;
+ modal('<h3>'+esc(title)+'</h3><p class="note">'+esc(lead)+' Tick as many as you like.</p>'+(hasWhy?'<label class="f">Why <span class="note">(optional)</span><input id="psWhy" maxlength="120" value="'+esc(why==='Your rule'?'':why||'')+'"></label>':'')+
+  '<div class="list" style="max-height:55vh;overflow:auto">'+CATS.map(c=>{const ms=S.lib.filter(m=>m.cat===c.id);if(!ms.length)return'';
+   return'<div style="border-left:4px solid '+c.c+';padding-left:10px;margin:6px 0"><label class="sw"><input type="checkbox" data-pc="'+c.id+'"'+(cs.has(c.id)?' checked':'')+'> <b>Any '+esc(c.name)+' move</b></label>'+
+   ms.map(m=>'<label class="sw" style="margin-left:22px"><input type="checkbox" data-pm="'+esc(m.id)+'" data-pmc="'+c.id+'"'+(is.has(m.id)||cs.has(c.id)?' checked':'')+(cs.has(c.id)?' disabled':'')+'> '+esc(m.name)+'</label>').join('')+'</div>'}).join('')+
+  '</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="psOk">Done</button></div>',()=>{
+  const box=$('#mbox');
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.pc)box.querySelectorAll('[data-pmc="'+t.dataset.pc+'"]').forEach(x=>{x.checked=t.checked;x.disabled=t.checked})});
+  $('#psOk').onclick=()=>{const sel={cats:[...box.querySelectorAll('[data-pc]:checked')].map(x=>x.dataset.pc)};
+   sel.ids=[...box.querySelectorAll('[data-pm]:checked:not(:disabled)')].map(x=>x.dataset.pm);
+   if(selEmpty(sel)){toast('Tick at least one move.');return}
+   const w=hasWhy?$('#psWhy').value.trim():'';closeModal();onOk(sel,w)}})}
+$('#rbPick').onclick=()=>pickSel(RB,'Doesn\u2019t go with','Pick what it shouldn\u2019t be combined with.',null,sel=>{RB=sel;rbTxt()});
+$('#addRule').onclick=()=>{const a=toSel($('#ra').value);if(selEmpty(RB)){toast('Pick what it doesn\u2019t go with.');return}
+ const b={cats:RB.cats.slice(),ids:RB.ids.filter(i=>!(a.ids||[]).includes(i))};if(a.cats)b.cats=b.cats.filter(c=>!a.cats.includes(c));
+ if(selEmpty(b)){toast('Pick two different things.');return}
+ S.rules.unshift({id:uid(),a,b,why:$('#rwhy').value.trim()||'Your rule',on:true,custom:true});RB={cats:[],ids:[]};$('#rwhy').value='';save();rRules();toast('Rule added.')};
 
 /* ---------- challenges ---------- */
 const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
